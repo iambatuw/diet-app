@@ -1,0 +1,30 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Mimari Sofra Çanağı ve Yükselen Güneş Arması (Çatal-Kaşık Klişesi Yok) -->
+    <!-- Sıcak krem daire kaide -->
+    <path
+        android:fillColor="#FFFBF5"
+        android:pathData="M54,26a28,28 0 1,0 0,56a28,28 0 1,0 0,-56z" />
+    <!-- Yükselen Turuncu Güneş / Kubbe Yarım Dairesi -->
+    <path
+        android:fillColor="#F26419"
+        android:pathData="M37,51 A17,17 0 0,1 71,51 Z" />
+    <!-- Üst İnce Sıcak Buhar / Yaprak Vurgusu -->
+    <path
+        android:fillColor="#2E7D5B"
+        android:pathData="M54,32 C56.5,35.5 56.5,39.5 54,42.5 C51.5,39.5 51.5,35.5 54,32 Z" />
+    <!-- Alt Espressso Sofra Kasesi -->
+    <path
+        android:fillColor="#1C1917"
+        android:pathData="M33,55 L75,55 C74,66.5 65.5,74 54,74 C42.5,74 34,66.5 33,55 Z" />
+    <!-- Kase içi sıcak vurgu çizgisi -->
+    <path
+        android:strokeColor="#FFFBF5"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M42,61.5 C45.5,66.5 50.5,68.5 57.5,68" />
+</vector>

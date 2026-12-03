@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 2,
+  "name": "SofraPlan",
+  "direction": "Güneşli Mutfak Defteri — Warm Daylight Editorial Kitchen",
+  "theme": "light-only",
+  "platform": "android",
+  "fonts": [
+    "Bricolage Grotesque",
+    "Onest",
+    "IBM Plex Mono"
+  ],
+  "components": [
+    "SofraBrandMark",
+    "EditorialRuledBand",
+    "EditorialCard",
+    "EditorialSlider",
+    "QuietStepHeader",
+    "SofraPrimaryButton",
+    "SofraSecondaryButton",
+    "MetricPill",
+    "MarketEmblem",
+    "EquipmentIllustration",
+    "DishArtwork"
+  ]
+}

@@ -1,0 +1,126 @@
+package com.sofraplan.app
+
+import com.sofraplan.app.data.catalog.RecipeCatalog
+import com.sofraplan.app.data.model.CuisineVibe
+import com.sofraplan.app.data.model.DietPreference
+import com.sofraplan.app.data.model.ExclusionTag
+import com.sofraplan.app.data.model.KitchenEquipment
+import com.sofraplan.app.data.model.MealSlot
+import com.sofraplan.app.data.model.MealSlotConfig
+import com.sofraplan.app.data.model.SwipeDecision
+import com.sofraplan.app.data.model.TemperaturePref
+import com.sofraplan.app.data.model.TurkishMarket
+import com.sofraplan.app.data.model.UserPreferences
+import com.sofraplan.app.data.planner.MealPlannerEngine
+import com.sofraplan.app.data.planner.ShoppingListAggregator
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.LocalDate
+
+class MealPlannerEngineTest {
+
+    @Test
+    fun `slot nutrition targets distribute calories and protein across enabled slots`() {
+        val prefs = UserPreferences(
+            dailyCalorieTarget = 2200,
+            dailyProteinMinGrams = 120,
+            mealSlots = listOf(
+                MealSlotConfig(MealSlot.KAHVALTI, enabled = true, temperature = TemperaturePref.SICAK),
+                MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.SICAK),
+                MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
+            )
+        )
+
+        val targets = MealPlannerEngine.calculateSlotTargets(prefs)
+        assertEquals(3, targets.size)
+        val calSum = targets.sumOf { it.targetCalories }
+        val protSum = targets.sumOf { it.minProteinGrams }
+        assertTrue(calSum in 2195..2205)
+        assertTrue(protSum in 117..123)
+    }
+
+    @Test
+    fun `vegan and allergy exclusions are strictly respected`() {
+        val prefs = UserPreferences(
+            dietPreference = DietPreference.VEGAN,
+            excludedTags = setOf(
+                ExclusionTag.DOMUZ_ETI,
+                ExclusionTag.KIRMIZI_ET,
+                ExclusionTag.KUMES,
+                ExclusionTag.DENIZ_URUNLERI,
+                ExclusionTag.SUT_URUNU,
+                ExclusionTag.YUMURTA
+            ),
+            dislikedOrAllergies = setOf("Yer Fıstığı"),
+            kitchenEquipment = setOf(KitchenEquipment.OCAK, KitchenEquipment.FIRIN, KitchenEquipment.RONDO)
+        )
+
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 3))
+        assertEquals(7, plan.days.size)
+
+        plan.days.flatMap { it.meals }.forEach { planned ->
+            val recipe = RecipeCatalog.byId(planned.recipeId)!!
+            assertTrue("Recipe ${recipe.id} must be VEGAN", DietPreference.VEGAN in recipe.dietCompatibility)
+            assertFalse("Recipe ${recipe.id} must not contain peanut", recipe.allergenKeywords.any { it.contains("Yer Fıstığı", ignoreCase = true) })
+        }
+    }
+
+    @Test
+    fun `daily swap limit enforces at most 1 swap per day`() {
+        val prefs = UserPreferences(market = TurkishMarket.MIGROS)
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 3))
+        val day0 = plan.days.first()
+        val firstMeal = day0.meals.first()
+        val candidates = MealPlannerEngine.getSwapCandidates(firstMeal.recipeId, firstMeal.slot, prefs)
+        assertTrue(candidates.isNotEmpty())
+
+        val swappedOnce = MealPlannerEngine.swapMealInPlan(plan, dayIndex = 0, mealId = firstMeal.id, newRecipeId = candidates.first().id)
+        assertEquals(1, swappedOnce.days.first().swapsUsed)
+        assertEquals(candidates.first().id, swappedOnce.days.first().meals.first().recipeId)
+        assertTrue(swappedOnce.days.first().meals.first().swapped)
+
+        // İkinci değişim denemesi aynı gün için engellenmeli
+        val secondMeal = swappedOnce.days.first().meals.last()
+        val swappedTwice = MealPlannerEngine.swapMealInPlan(swappedOnce, dayIndex = 0, mealId = secondMeal.id, newRecipeId = candidates.last().id)
+        assertEquals(1, swappedTwice.days.first().swapsUsed)
+        assertEquals(secondMeal.recipeId, swappedTwice.days.first().meals.last().recipeId)
+    }
+
+    @Test
+    fun `subsequent week rotates recipes using history`() {
+        val basePrefs = UserPreferences(
+            cuisineDecisions = mapOf(
+                CuisineVibe.ASYA to SwipeDecision.LOVE,
+                CuisineVibe.AILEYE_UYGUN to SwipeDecision.LOVE
+            )
+        )
+        val week1 = MealPlannerEngine.generateWeeklyPlan(basePrefs, startDate = LocalDate.of(2026, 12, 3), weekNumber = 1)
+        val week1Ids = week1.days.flatMap { d -> d.meals.map { it.recipeId } }
+
+        val week2Prefs = basePrefs.copy(weekCounter = 1, recentRecipeHistory = week1Ids.distinct())
+        val week2 = MealPlannerEngine.generateWeeklyPlan(week2Prefs, startDate = LocalDate.of(2026, 12, 10), weekNumber = 2)
+        val week2Ids = week2.days.flatMap { d -> d.meals.map { it.recipeId } }
+
+        assertNotEquals(week1Ids, week2Ids)
+    }
+
+    @Test
+    fun `shopping list aggregates quantities by person count and categorizes`() {
+        val prefs1 = UserPreferences(personCount = 1, market = TurkishMarket.BIM)
+        val prefs3 = UserPreferences(personCount = 3, market = TurkishMarket.MIGROS)
+
+        val plan1 = MealPlannerEngine.generateWeeklyPlan(prefs1, startDate = LocalDate.of(2026, 12, 3))
+        val plan3 = plan1.copy(personCount = 3, market = TurkishMarket.MIGROS)
+
+        val list1 = ShoppingListAggregator.buildCategorizedList(plan1)
+        val list3 = ShoppingListAggregator.buildCategorizedList(plan3)
+
+        assertTrue(list1.isNotEmpty())
+        val total1 = list1.values.flatten().sumOf { it.totalAmount }
+        val total3 = list3.values.flatten().sumOf { it.totalAmount }
+        assertEquals(total1 * 3.0, total3, 0.01)
+    }
+}
