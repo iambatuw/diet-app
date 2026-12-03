@@ -2,12 +2,20 @@ package com.sofraplan.app.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,27 +27,43 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.EggAlt
+import androidx.compose.material.icons.rounded.Fastfood
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Grain
+import androidx.compose.material.icons.rounded.Grass
+import androidx.compose.material.icons.rounded.LocalDrink
+import androidx.compose.material.icons.rounded.NoMeals
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SetMeal
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -56,8 +80,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.catalog.RecipeCatalog
 import com.sofraplan.app.data.model.CarbBase
@@ -66,6 +92,7 @@ import com.sofraplan.app.data.model.DietPreference
 import com.sofraplan.app.data.model.ExclusionTag
 import com.sofraplan.app.data.model.KitchenEquipment
 import com.sofraplan.app.data.model.MealSlot
+import com.sofraplan.app.data.model.ShoppingCategory
 import com.sofraplan.app.data.model.SwipeDecision
 import com.sofraplan.app.data.model.TemperaturePref
 import com.sofraplan.app.data.model.TurkishMarket
@@ -75,11 +102,18 @@ import com.sofraplan.app.ui.components.EditorialCard
 import com.sofraplan.app.ui.components.EditorialRuledBand
 import com.sofraplan.app.ui.components.EditorialSlider
 import com.sofraplan.app.ui.components.EquipmentIllustration
+import com.sofraplan.app.ui.components.IngredientThumbnail
 import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.MetricPill
 import com.sofraplan.app.ui.components.QuietStepHeader
 import com.sofraplan.app.ui.components.SofraPrimaryButton
+import com.sofraplan.app.ui.motion.AnimatedArcRing
+import com.sofraplan.app.ui.motion.AnimatedCounterText
+import com.sofraplan.app.ui.motion.AnimatedSegmentedBar
+import com.sofraplan.app.ui.motion.AnimatedStrokeCheck
 import com.sofraplan.app.ui.motion.LocalMotionConfig
+import com.sofraplan.app.ui.motion.rememberBouncyInteraction
+import com.sofraplan.app.ui.motion.staggeredReveal
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
 import com.sofraplan.app.ui.theme.tabular
@@ -163,11 +197,20 @@ fun OnboardingFlowHost(
             onBack = if (step > 1) onBack else null
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         AnimatedContent(
             targetState = step,
-            transitionSpec = { fadeIn(motion.softTween()) togetherWith fadeOut(motion.softTween()) },
+            transitionSpec = {
+                if (motion.reduceMotion) {
+                    fadeIn(motion.softTween()) togetherWith fadeOut(motion.softTween())
+                } else {
+                    val forward = targetState >= initialState
+                    val slideIn = slideInHorizontally(motion.softTween(240)) { if (forward) it / 5 else -it / 5 } + fadeIn(motion.softTween(220))
+                    val slideOut = slideOutHorizontally(motion.softTween(180)) { if (forward) -it / 7 else it / 7 } + fadeOut(motion.softTween(150))
+                    slideIn togetherWith slideOut
+                }
+            },
             modifier = Modifier.weight(1f),
             label = "OnboardingStepBody"
         ) { activeStep ->
@@ -213,27 +256,28 @@ fun OnboardingFlowHost(
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         SofraPrimaryButton(
-            text = if (step == 9) "Yapay Zeka ile Planımı Hazırla" else "Devam Et",
+            text = if (step == 9) "Haftalık Planımı Oluştur" else "Devam Et",
             onClick = onNext
         )
     }
 }
 
 private fun stepMeta(step: Int): Pair<String, String> = when (step) {
-    1 -> "Hangi marketten alışveriş yapacaksın?" to "Türkiye market fiyat endeksine göre haftalık sepet tutarını otomatik hesaplayacağız."
-    2 -> "Kimler yiyecek?" to "Malzeme gramajları, salça ve baharat ölçüleri kişi sayısına göre otomatik ölçeklenir."
-    3 -> "Haftalık mutfak bütçen ne kadar?" to "Seçtiğin markete ve kişi sayısına uygun en dengeli tarifleri öne çıkaracağız."
-    4 -> "Hangi öğünleri planlayalım?" to "Her öğün için sıcak, soğuk veya karışık tercih belirleyebilirsin."
-    5 -> "Günlük kalori ve protein hedefin" to "1 gün içindeki her öğünün kaç kcal ve kaç gram protein olacağını otomatik ayarlıyoruz."
-    6 -> "Beslenme tercihin ve karbonhidratlar" to "Öğle ve akşam yemeklerinde ağırlıklı olarak görmek istediğin karbonhidratları seç."
-    7 -> "Çıkarılanlar ve hiç görmek istemediklerin" to "Alerjilerini ve kesinlikle tüketmediğin ürünleri buradan tamamen kapat."
-    9 -> "Mutfağında neler var?" to "Yalnızca sahip olduğun mutfak ekipmanlarıyla hazırlanabilen tarifleri seçeceğiz."
-    else -> "Planın hazırlanıyor" to ""
+    1 -> "Marketini seç" to "Alışveriş tutarı seçtiğin markete göre hesaplanır."
+    2 -> "Kaç kişilik plan?" to "Porsiyon ve ölçüler kişi sayısına göre ayarlanır."
+    3 -> "Haftalık bütçen" to "Seçili market ve kişi sayısına uygun tarifler seçilir."
+    4 -> "Öğünlerini seç" to "Her öğün için sıcaklık tercihini belirle."
+    5 -> "Kalori ve protein hedefin" to "Günlük hedefin öğünlere otomatik dağılır."
+    6 -> "Beslenme ve karbonhidrat" to "Öğün bazlı tercihlerini işaretle."
+    7 -> "Hariç tutulanlar" to "İstemediğin içerikler menüye hiç eklenmez."
+    9 -> "Mutfağında neler var?" to "Sahip olduğun ekipmanlara uygun tarifler gelir."
+    else -> "Hazırlanıyor" to ""
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepMarketSelection(
     selected: TurkishMarket,
@@ -246,16 +290,17 @@ private fun StepMarketSelection(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        TurkishMarket.entries.forEach { market ->
+        TurkishMarket.entries.forEachIndexed { idx, market ->
             val isSelected = market == selected
             val tierLabel = when {
-                market.priceMultiplier <= 0.90 -> "Ekonomik Sepet"
-                market.priceMultiplier <= 1.05 -> "Dengeli Sepet"
-                else -> "Gurme Çeşit"
+                market.priceMultiplier <= 0.90 -> "Ekonomik"
+                market.priceMultiplier <= 1.05 -> "Dengeli"
+                else -> "Gurme"
             }
             EditorialCard(
                 selected = isSelected,
                 onClick = { onSelect(market) },
+                modifier = Modifier.staggeredReveal(idx, key = "market"),
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Row(
@@ -263,7 +308,7 @@ private fun StepMarketSelection(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(14.dp)
                 ) {
-                    MarketEmblem(market = market)
+                    MarketEmblem(market = market, size = 44.dp)
                     Column(modifier = Modifier.weight(1f)) {
                         FlowRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -285,25 +330,17 @@ private fun StepMarketSelection(
                         Text(
                             text = market.tagline,
                             style = MaterialTheme.typography.bodySmall,
-                            color = palette.inkSecondary
+                            color = palette.inkSecondary,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
-                    if (isSelected) {
-                        Box(
-                            modifier = Modifier
-                                .size(26.dp)
-                                .clip(CircleShape)
-                                .background(palette.primary),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-                    }
+                    AnimatedStrokeCheck(
+                        checked = isSelected,
+                        size = 26.dp,
+                        checkedContainerColor = palette.primary,
+                        uncheckedContainerColor = palette.surfaceWell
+                    )
                 }
             }
         }
@@ -326,12 +363,6 @@ private fun StepHousehold(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         EditorialCard(contentPadding = PaddingValues(20.dp)) {
-            Text(
-                text = "Kaç kişilik yemek hazırlanacak?",
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.inkPrimary
-            )
-            Spacer(modifier = Modifier.height(16.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -349,14 +380,14 @@ private fun StepHousehold(
                 }
 
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
+                    AnimatedCounterText(
                         text = "$personCount",
-                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold).tabular(),
+                        style = MaterialTheme.typography.displayLarge.tabular(),
                         color = palette.primary
                     )
                     Text(
-                        text = if (personCount == 1) "Kişi (Tek)" else "Kişi",
-                        style = MaterialTheme.typography.bodyMedium,
+                        text = if (personCount == 1) "Tek Kişi" else "$personCount Kişilik Sofralar",
+                        style = MaterialTheme.typography.bodySmall,
                         color = palette.inkSecondary
                     )
                 }
@@ -370,6 +401,33 @@ private fun StepHousehold(
                         .background(palette.primarySoft)
                 ) {
                     Icon(Icons.Rounded.Add, contentDescription = "Artır", tint = palette.primaryPressed)
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+
+            // Sofradaki kişi siluetleri görsel göstergesi
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                for (i in 1..personCount.coerceAtMost(10)) {
+                    Box(
+                        modifier = Modifier
+                            .padding(horizontal = 3.dp)
+                            .size(30.dp)
+                            .clip(CircleShape)
+                            .background(palette.primarySoft),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Person,
+                            contentDescription = null,
+                            tint = palette.primaryPressed,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
@@ -393,7 +451,7 @@ private fun StepHousehold(
             }
         }
 
-        EditorialCard {
+        EditorialCard(onClick = { onHasKidsChange(!hasKids) }) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -401,13 +459,13 @@ private fun StepHousehold(
             ) {
                 Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
                     Text(
-                        text = "Çocuklar da sofrada olacak mı?",
+                        text = "Çocuklar da var mı?",
                         style = MaterialTheme.typography.titleMedium,
                         color = palette.inkPrimary
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = "Açık olduğunda aile dostu, dengeli baharatlı tariflere öncelik verilir.",
+                        text = "Aileye uygun, yumuşak baharatlı yemekler önceliklenir.",
                         style = MaterialTheme.typography.bodySmall,
                         color = palette.inkSecondary
                     )
@@ -434,7 +492,18 @@ private fun StepWeeklyBudget(
     onBudgetChange: (Int) -> Unit
 ) {
     val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
     val perPersonDaily = (budgetTl.toDouble() / 7.0 / personCount.coerceAtLeast(1)).roundToInt()
+    val budgetProgress by animateFloatAsState(
+        targetValue = ((budgetTl - 1200f) / (10000f - 1200f)).coerceIn(0f, 1f),
+        animationSpec = motion.softTween(240),
+        label = "BudgetGauge"
+    )
+    val budgetTierText = when {
+        perPersonDaily <= 140 -> "Ekonomik Plan"
+        perPersonDaily <= 260 -> "Dengeli Sepet"
+        else -> "Geniş Seçenek"
+    }
 
     Column(
         modifier = Modifier
@@ -448,31 +517,38 @@ private fun StepWeeklyBudget(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Haftalık Bütçe",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.inkSecondary
-                )
                 MetricPill(
-                    label = market.displayName,
-                    containerColor = palette.primarySoft,
-                    contentColor = palette.primaryPressed
+                    label = budgetTierText,
+                    containerColor = palette.sageSoft,
+                    contentColor = palette.sage
                 )
+                MarketEmblem(market = market, size = 34.dp)
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Text(
+            Spacer(modifier = Modifier.height(14.dp))
+            AnimatedCounterText(
                 text = "${formatTl(budgetTl)} ₺",
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold).monoFigure(),
+                style = MaterialTheme.typography.displayMedium.monoFigure(),
                 color = palette.inkPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Kişi başı günlük yaklaşık ${formatTl(perPersonDaily)} ₺ (${personCount} kişi için)",
+                text = "Kişi başı günlük ~${formatTl(perPersonDaily)} ₺ ($personCount kişi)",
                 style = MaterialTheme.typography.bodySmall.monoFigure(),
                 color = palette.sage
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(14.dp))
+            LinearProgressIndicator(
+                progress = { budgetProgress },
+                color = palette.primary,
+                trackColor = palette.surfaceWell,
+                drawStopIndicator = {},
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(6.dp)
+                    .clip(CircleShape)
+            )
+            Spacer(modifier = Modifier.height(10.dp))
 
             EditorialSlider(
                 value = budgetTl.toFloat(),
@@ -518,16 +594,19 @@ private fun StepMealSlots(
     onSlotTempChange: (MealSlot, TemperaturePref) -> Unit
 ) {
     val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        preferences.mealSlots.forEach { cfg ->
+        preferences.mealSlots.forEachIndexed { idx, cfg ->
             EditorialCard(
                 selected = cfg.enabled,
-                onClick = { onToggleSlot(cfg.slot) }
+                onClick = { onToggleSlot(cfg.slot) },
+                modifier = Modifier.staggeredReveal(idx, key = "meals")
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -541,8 +620,8 @@ private fun StepMealSlots(
                             color = palette.inkPrimary
                         )
                         Text(
-                            text = "Önerilen saat ${cfg.slot.timeHint}",
-                            style = MaterialTheme.typography.bodySmall.tabular(),
+                            text = cfg.slot.timeHint,
+                            style = MaterialTheme.typography.bodySmall.monoFigure(),
                             color = palette.inkSecondary
                         )
                     }
@@ -556,36 +635,19 @@ private fun StepMealSlots(
                     )
                 }
 
-                AnimatedVisibility(visible = cfg.enabled) {
-                    Column {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(palette.surface)
-                                .padding(4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            TemperaturePref.entries.forEach { temp ->
-                                val tempSelected = cfg.temperature == temp
-                                Box(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(if (tempSelected) palette.primary else Color.Transparent)
-                                        .clickable { onSlotTempChange(cfg.slot, temp) }
-                                        .padding(vertical = 7.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Text(
-                                        text = temp.displayName,
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = if (tempSelected) Color.White else palette.inkSecondary
-                                    )
-                                }
-                            }
-                        }
+                AnimatedVisibility(
+                    visible = cfg.enabled,
+                    enter = fadeIn(motion.softTween()) + expandVertically(motion.snappySpring()),
+                    exit = fadeOut(motion.softTween()) + shrinkVertically(motion.snappySpring())
+                ) {
+                    Column(modifier = Modifier.padding(top = 12.dp)) {
+                        AnimatedSegmentedBar(
+                            options = TemperaturePref.entries,
+                            selectedIndex = TemperaturePref.entries.indexOf(cfg.temperature),
+                            labelProvider = { it.displayName },
+                            onSelect = { _, picked -> onSlotTempChange(cfg.slot, picked) },
+                            activeColor = palette.primary
+                        )
                     }
                 }
             }
@@ -593,6 +655,7 @@ private fun StepMealSlots(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepDailyTargets(
     preferences: UserPreferences,
@@ -603,6 +666,8 @@ private fun StepDailyTargets(
     val targets = remember(preferences.mealSlots, preferences.dailyCalorieTarget, preferences.dailyProteinMinGrams) {
         MealPlannerEngine.calculateSlotTargets(preferences)
     }
+    val calRatio = ((preferences.dailyCalorieTarget - 1300f) / (3600f - 1300f)).coerceIn(0.1f, 1f)
+    val protRatio = ((preferences.dailyProteinMinGrams - 50f) / (220f - 50f)).coerceIn(0.1f, 1f)
 
     Column(
         modifier = Modifier
@@ -611,107 +676,132 @@ private fun StepDailyTargets(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         EditorialCard {
-            FlowRow(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Günlük Kalori Hedefi",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.inkPrimary,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = "${preferences.dailyCalorieTarget} kcal",
-                    style = MaterialTheme.typography.headlineSmall.monoFigure(),
-                    color = palette.primary
-                )
+                AnimatedArcRing(
+                    progress = calRatio,
+                    ringColor = palette.primary,
+                    trackColor = palette.surfaceWell,
+                    size = 42.dp
+                ) {
+                    Text("kcal", style = MaterialTheme.typography.labelSmall, color = palette.primaryPressed)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Kalori Hedefi", style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
+                        AnimatedCounterText(
+                            text = "${preferences.dailyCalorieTarget} kcal",
+                            style = MaterialTheme.typography.titleLarge.monoFigure(),
+                            color = palette.primary
+                        )
+                    }
+                    EditorialSlider(
+                        value = preferences.dailyCalorieTarget.toFloat(),
+                        onValueChange = { onCalorieChange((it / 50f).roundToInt() * 50) },
+                        valueRange = 1300f..3600f,
+                        accentColor = palette.primary
+                    )
+                }
             }
-            EditorialSlider(
-                value = preferences.dailyCalorieTarget.toFloat(),
-                onValueChange = { onCalorieChange((it / 50f).roundToInt() * 50) },
-                valueRange = 1300f..3600f,
-                accentColor = palette.primary
-            )
+
             Spacer(modifier = Modifier.height(10.dp))
-            FlowRow(
+            HorizontalDivider(color = palette.borderSubtle)
+            Spacer(modifier = Modifier.height(14.dp))
+
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                itemVerticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = "Günlük Protein Alt Limiti",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.inkPrimary,
-                    modifier = Modifier.padding(end = 8.dp)
-                )
-                Text(
-                    text = "En az ${preferences.dailyProteinMinGrams} g",
-                    style = MaterialTheme.typography.headlineSmall.monoFigure(),
-                    color = palette.sage
-                )
+                AnimatedArcRing(
+                    progress = protRatio,
+                    ringColor = palette.sage,
+                    trackColor = palette.surfaceWell,
+                    size = 42.dp
+                ) {
+                    Text("g", style = MaterialTheme.typography.labelSmall, color = palette.sage)
+                }
+                Column(modifier = Modifier.weight(1f)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text("Protein Alt Limiti", style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
+                        AnimatedCounterText(
+                            text = "En az ${preferences.dailyProteinMinGrams} g",
+                            style = MaterialTheme.typography.titleLarge.monoFigure(),
+                            color = palette.sage
+                        )
+                    }
+                    EditorialSlider(
+                        value = preferences.dailyProteinMinGrams.toFloat(),
+                        onValueChange = { onProteinMinChange((it / 5f).roundToInt() * 5) },
+                        valueRange = 50f..220f,
+                        accentColor = palette.sage
+                    )
+                }
             }
-            EditorialSlider(
-                value = preferences.dailyProteinMinGrams.toFloat(),
-                onValueChange = { onProteinMinChange((it / 5f).roundToInt() * 5) },
-                valueRange = 50f..220f,
-                accentColor = palette.sage
-            )
         }
 
-        // Kullanıcının özellikle istediği "1 günde her öğün kaç kalori ve g protein" tablosu
         EditorialRuledBand(backgroundColor = palette.surface) {
             Text(
-                text = "1 Gün İçin Öğün Başına Hedef Dağılım",
+                text = "Günlük Öğün Dağılımı",
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.inkPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Seçtiğin ${targets.size} öğüne göre kalori ve minimum protein dağılımı:",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             targets.forEachIndexed { idx, t ->
                 if (idx > 0) {
                     HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
-                        Text(
-                            text = t.slot.displayName,
-                            style = MaterialTheme.typography.titleSmall,
-                            color = palette.inkPrimary
-                        )
-                        Text(
-                            text = "${t.temperature.displayName}, ${t.slot.timeHint}",
-                            style = MaterialTheme.typography.bodySmall.monoFigure(),
-                            color = palette.inkMuted
-                        )
+                val sharePct = (t.targetCalories.toFloat() / preferences.dailyCalorieTarget.coerceAtLeast(1)).coerceIn(0f, 1f)
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        itemVerticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.padding(end = 8.dp)) {
+                            Text(t.slot.displayName, style = MaterialTheme.typography.titleSmall, color = palette.inkPrimary)
+                            Text("${t.temperature.displayName}, ${t.slot.timeHint}", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkMuted)
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            MetricPill(
+                                label = "${t.targetCalories} kcal",
+                                containerColor = palette.primarySoft,
+                                contentColor = palette.primaryPressed,
+                                useMono = true
+                            )
+                            MetricPill(
+                                label = "${t.minProteinGrams} g",
+                                containerColor = palette.sageSoft,
+                                contentColor = palette.sage,
+                                useMono = true
+                            )
+                        }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MetricPill(
-                            label = "${t.targetCalories} kcal",
-                            containerColor = palette.primarySoft,
-                            contentColor = palette.primaryPressed,
-                            useMono = true
-                        )
-                        MetricPill(
-                            label = "${t.minProteinGrams} g protein",
-                            containerColor = palette.sageSoft,
-                            contentColor = palette.sage,
-                            useMono = true
-                        )
-                    }
+                    LinearProgressIndicator(
+                        progress = { sharePct },
+                        color = palette.primary.copy(alpha = 0.72f),
+                        trackColor = palette.surfaceWell,
+                        drawStopIndicator = {},
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(4.dp)
+                            .clip(CircleShape)
+                    )
                 }
             }
         }
@@ -730,7 +820,7 @@ private fun StepDietAndCarbs(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Text(
             text = "Beslenme Modeli",
@@ -738,25 +828,42 @@ private fun StepDietAndCarbs(
             color = palette.inkPrimary
         )
 
-        DietPreference.entries.forEach { diet ->
+        DietPreference.entries.forEachIndexed { idx, diet ->
             val selected = preferences.dietPreference == diet
             EditorialCard(
                 selected = selected,
                 onClick = { onSelectDiet(diet) },
+                modifier = Modifier.staggeredReveal(idx, key = "diet"),
                 contentPadding = PaddingValues(14.dp)
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (selected) palette.surface else palette.surfaceWell),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = dietIcon(diet),
+                            contentDescription = null,
+                            tint = if (selected) palette.primary else palette.inkSecondary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(diet.displayName, style = MaterialTheme.typography.titleSmall, color = palette.inkPrimary)
+                        Text(diet.displayName, style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
                         Text(diet.subtitle, style = MaterialTheme.typography.bodySmall, color = palette.inkSecondary)
                     }
-                    if (selected) {
-                        Icon(Icons.Rounded.Check, contentDescription = null, tint = palette.primary)
-                    }
+                    AnimatedStrokeCheck(
+                        checked = selected,
+                        size = 24.dp,
+                        checkedContainerColor = palette.primary
+                    )
                 }
             }
         }
@@ -765,17 +872,11 @@ private fun StepDietAndCarbs(
 
         EditorialCard {
             Text(
-                text = "Öğle & Akşam Karbonhidrat Tercihin",
+                text = "Karbonhidrat Tercihin",
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.inkPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Yemeklerinde görmek istediğin bazları seç (en az 1 tane).",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -801,6 +902,16 @@ private fun StepDietAndCarbs(
     }
 }
 
+private fun dietIcon(diet: DietPreference): ImageVector = when (diet) {
+    DietPreference.STANDART -> Icons.Rounded.Restaurant
+    DietPreference.YUKSEK_PROTEIN -> Icons.Rounded.FitnessCenter
+    DietPreference.AKDENIZ -> Icons.Rounded.WaterDrop
+    DietPreference.VEJETARYEN -> Icons.Rounded.Spa
+    DietPreference.VEGAN -> Icons.Rounded.Grass
+    DietPreference.PESKETARYEN -> Icons.Rounded.SetMeal
+    DietPreference.DUSUK_KARBONHIDRAT -> Icons.Rounded.Grain
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepExclusionsAndAllergies(
@@ -810,7 +921,10 @@ private fun StepExclusionsAndAllergies(
     onAddCustomAllergy: (String) -> Unit
 ) {
     val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
     var customInput by remember { mutableStateOf("") }
+    var searchQuery by remember { mutableStateOf("") }
+    val totalFilters = preferences.excludedTags.size + preferences.dislikedOrAllergies.size
 
     Column(
         modifier = Modifier
@@ -818,54 +932,129 @@ private fun StepExclusionsAndAllergies(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        EditorialCard {
+        // Aktif filtre sayacı şeridi
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
-                text = "Çıkarılan Besin Grupları",
+                text = "Çıkarılan Gruplar",
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.inkPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Tüketmediğin veya menüden çıkarmak istediğin grupları işaretle.",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
+            MetricPill(
+                label = if (totalFilters == 0) "Kısıt yok" else "$totalFilters filtre aktif",
+                containerColor = if (totalFilters > 0) palette.dangerSoft else palette.surfaceWell,
+                contentColor = if (totalFilters > 0) palette.danger else palette.inkSecondary,
+                useMono = true
             )
-            Spacer(modifier = Modifier.height(10.dp))
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                ExclusionTag.entries.forEach { tag ->
-                    val active = tag in preferences.excludedTags
-                    FilterChip(
-                        selected = active,
-                        onClick = { onToggleExclusion(tag) },
-                        label = { Text(tag.displayName) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = palette.dangerSoft,
-                            selectedLabelColor = palette.danger
+        }
+
+        // 2 sütunlu ikonlu UI kartları
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            ExclusionTag.entries.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    pair.forEach { tag ->
+                        val blocked = tag in preferences.excludedTags
+                        val cardBg by animateColorAsState(
+                            targetValue = if (blocked) palette.dangerSoft else palette.surface,
+                            animationSpec = motion.softTween(160),
+                            label = "ExclBg"
                         )
-                    )
+                        val cardBorder by animateColorAsState(
+                            targetValue = if (blocked) palette.danger.copy(alpha = 0.55f) else palette.borderSubtle,
+                            animationSpec = motion.softTween(160),
+                            label = "ExclBorder"
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = cardBg,
+                            border = BorderStroke(if (blocked) 1.5.dp else 1.dp, cardBorder),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 56.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .clickable { onToggleExclusion(tag) }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = exclusionIcon(tag),
+                                    contentDescription = null,
+                                    tint = if (blocked) palette.danger else palette.inkSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = tag.displayName,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = if (blocked) FontWeight.Bold else FontWeight.Medium
+                                    ),
+                                    color = if (blocked) palette.danger else palette.inkPrimary,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (blocked) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Block,
+                                        contentDescription = null,
+                                        tint = palette.danger,
+                                        modifier = Modifier.size(15.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    if (pair.size == 1) {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
                 }
             }
         }
 
+        // Malzeme ve Alerjen Seçici (Arama + Görsel İkonlar + Özel Ekleme)
         EditorialCard {
             Text(
-                text = "Hiç Görmek İstemediğin Malzeme veya Alerjen Var mı?",
+                text = "Sevmediğin Malzeme / Alerjen",
                 style = MaterialTheme.typography.titleMedium,
                 color = palette.inkPrimary
             )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Alerjin olan veya sevmediğin malzemeler asla menüye eklenmez.",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
-            )
             Spacer(modifier = Modifier.height(10.dp))
 
-            val allOptions = remember(preferences.dislikedOrAllergies) {
-                (RecipeCatalog.commonAllergens + preferences.dislikedOrAllergies).distinct()
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = { Text("Ara (ör. Mantar, Patlıcan)") },
+                leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null, tint = palette.inkMuted) },
+                trailingIcon = if (searchQuery.isNotEmpty()) {
+                    {
+                        IconButton(onClick = { searchQuery = "" }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Temizle", tint = palette.inkMuted)
+                        }
+                    }
+                } else null,
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = palette.primary,
+                    unfocusedBorderColor = palette.borderSubtle
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            val allOptions = remember(preferences.dislikedOrAllergies, searchQuery) {
+                (RecipeCatalog.commonAllergens + preferences.dislikedOrAllergies)
+                    .distinct()
+                    .filter { searchQuery.isBlank() || it.contains(searchQuery.trim(), ignoreCase = true) }
             }
 
             FlowRow(
@@ -874,15 +1063,48 @@ private fun StepExclusionsAndAllergies(
             ) {
                 allOptions.forEach { item ->
                     val blocked = item in preferences.dislikedOrAllergies
-                    FilterChip(
-                        selected = blocked,
-                        onClick = { onToggleAllergy(item) },
-                        label = { Text(item) },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = palette.dangerSoft,
-                            selectedLabelColor = palette.danger
-                        )
+                    val bg by animateColorAsState(
+                        targetValue = if (blocked) palette.dangerSoft else palette.surfaceWell,
+                        animationSpec = motion.softTween(150),
+                        label = "AlgBg"
                     )
+                    val borderCol = if (blocked) palette.danger else palette.borderSubtle
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = bg,
+                        border = BorderStroke(1.dp, borderCol),
+                        modifier = Modifier
+                            .heightIn(min = 42.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable { onToggleAllergy(item) }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            IngredientThumbnail(
+                                name = item,
+                                category = ShoppingCategory.SEBZE_MEYVE,
+                                size = 24.dp
+                            )
+                            Text(
+                                text = item,
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontWeight = if (blocked) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = if (blocked) palette.danger else palette.inkPrimary
+                            )
+                            if (blocked) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = null,
+                                    tint = palette.danger,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
 
@@ -896,7 +1118,7 @@ private fun StepExclusionsAndAllergies(
                 OutlinedTextField(
                     value = customInput,
                     onValueChange = { customInput = it },
-                    placeholder = { Text("Örn. Kereviz, Brüksel lahanası...") },
+                    placeholder = { Text("Listede yoksa ekle (ör. Kereviz)") },
                     singleLine = true,
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
@@ -910,6 +1132,7 @@ private fun StepExclusionsAndAllergies(
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier
                         .height(52.dp)
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable {
                             if (customInput.isNotBlank()) {
                                 onAddCustomAllergy(customInput)
@@ -929,71 +1152,96 @@ private fun StepExclusionsAndAllergies(
     }
 }
 
+private fun exclusionIcon(tag: ExclusionTag): ImageVector = when (tag) {
+    ExclusionTag.DOMUZ_ETI -> Icons.Rounded.NoMeals
+    ExclusionTag.KIRMIZI_ET -> Icons.Rounded.Fastfood
+    ExclusionTag.KUMES -> Icons.Rounded.Restaurant
+    ExclusionTag.DENIZ_URUNLERI -> Icons.Rounded.SetMeal
+    ExclusionTag.GLUTEN -> Icons.Rounded.Grain
+    ExclusionTag.SUT_URUNU -> Icons.Rounded.LocalDrink
+    ExclusionTag.YUMURTA -> Icons.Rounded.EggAlt
+    ExclusionTag.RAFINE_SEKER -> Icons.Rounded.Spa
+}
+
 @Composable
 private fun StepKitchenEquipment(
     selected: Set<KitchenEquipment>,
     onToggleEquipment: (KitchenEquipment) -> Unit
 ) {
     val palette = LocalSofraPalette.current
-    LazyVerticalGrid(
-        columns = GridCells.Fixed(2),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxSize()
-    ) {
-        items(KitchenEquipment.entries, key = { it.name }) { equip ->
-            val isSelected = equip in selected
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = if (isSelected) palette.primarySoft else palette.surface,
-                border = if (isSelected) BorderStroke(1.5.dp, palette.primary) else BorderStroke(1.dp, palette.borderSubtle),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .clickable { onToggleEquipment(equip) }
-            ) {
-                Column(
-                    modifier = Modifier.padding(14.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(22.dp)
-                                .clip(CircleShape)
-                                .background(if (isSelected) palette.primary else palette.surfaceWell),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (isSelected) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Check,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                            }
-                        }
-                    }
+    val motion = LocalMotionConfig.current
 
-                    EquipmentIllustration(equipment = equip, selected = isSelected, size = 68.dp)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Text(
-                        text = equip.displayName,
-                        style = MaterialTheme.typography.titleSmall,
-                        color = palette.inkPrimary,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = equip.subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.inkSecondary,
-                        textAlign = TextAlign.Center,
-                        minLines = 2
-                    )
+    Column(modifier = Modifier.fillMaxSize()) {
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(2),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.weight(1f)
+        ) {
+            itemsIndexed(KitchenEquipment.entries, key = { _, it -> it.name }) { idx, equip ->
+                val isSelected = equip in selected
+                val interactionSource = remember { MutableInteractionSource() }
+                val bg by animateColorAsState(
+                    targetValue = if (isSelected) palette.primarySoft else palette.surface,
+                    animationSpec = motion.softTween(180),
+                    label = "EqBg"
+                )
+                val borderColor by animateColorAsState(
+                    targetValue = if (isSelected) palette.primary else palette.borderSubtle,
+                    animationSpec = motion.softTween(180),
+                    label = "EqBorder"
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = bg,
+                    border = BorderStroke(if (isSelected) 1.5.dp else 1.dp, borderColor),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .staggeredReveal(idx, key = "eq")
+                        .rememberBouncyInteraction(interactionSource)
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = androidx.compose.material3.ripple(),
+                            onClick = { onToggleEquipment(equip) }
+                        )
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        Box(modifier = Modifier.fillMaxWidth()) {
+                            EquipmentIllustration(
+                                equipment = equip,
+                                selected = isSelected,
+                                size = 96.dp,
+                                modifier = Modifier.align(Alignment.Center)
+                            )
+                            AnimatedStrokeCheck(
+                                checked = isSelected,
+                                size = 24.dp,
+                                checkedContainerColor = palette.primary,
+                                uncheckedContainerColor = palette.surface.copy(alpha = 0.9f),
+                                modifier = Modifier.align(Alignment.TopEnd)
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Text(
+                            text = equip.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.inkPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Text(
+                            text = equip.subtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.inkSecondary,
+                            textAlign = TextAlign.Center,
+                            minLines = 2
+                        )
+                    }
                 }
             }
         }

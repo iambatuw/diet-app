@@ -1,6 +1,12 @@
 package com.sofraplan.app.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,21 +15,21 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.BatterySaver
+import androidx.compose.material.icons.rounded.ExpandLess
+import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,13 +38,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.model.UserAccount
 import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.ui.components.EditorialCard
-import com.sofraplan.app.ui.components.MetricPill
+import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.SofraPrimaryButton
 import com.sofraplan.app.ui.components.SofraSecondaryButton
 import com.sofraplan.app.ui.motion.LocalMotionConfig
@@ -49,7 +55,6 @@ import com.sofraplan.app.ui.theme.monoFigure
 fun ProfileSettingsScreen(
     account: UserAccount?,
     preferences: UserPreferences,
-    onToggleBatteryFriendly: (Boolean) -> Unit,
     onUpdateGeminiKey: (String) -> Unit,
     onEditPreferences: () -> Unit,
     onGenerateNewWeek: () -> Unit,
@@ -59,6 +64,7 @@ fun ProfileSettingsScreen(
     val motion = LocalMotionConfig.current
     var apiKeyDraft by remember(preferences.geminiApiKey) { mutableStateOf(preferences.geminiApiKey) }
     var savedNotice by remember { mutableStateOf(false) }
+    var showAdvanced by remember { mutableStateOf(false) }
 
     Column(
         modifier = Modifier
@@ -79,37 +85,32 @@ fun ProfileSettingsScreen(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
-                        tint = palette.primary,
-                        modifier = Modifier.size(28.dp)
+                Icon(
+                    imageVector = Icons.Rounded.Person,
+                    contentDescription = null,
+                    tint = palette.primary,
+                    modifier = Modifier.size(30.dp)
+                )
+                Column {
+                    Text(
+                        text = if (account?.isGuest == true) "Misafir Oturumu" else (account?.email ?: "Hesap"),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.inkPrimary
                     )
-                    Column {
-                        Text(
-                            text = if (account?.isGuest == true) "Misafir Oturumu" else (account?.email ?: "Hesap"),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = palette.inkPrimary
-                        )
-                        Text(
-                            text = if (account?.isGuest == true) {
-                                "Tercihlerini kalıcı saklamak için e-posta ile giriş yapabilirsin."
-                            } else {
-                                "Yerel şifreli hesap, planların güvende"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = palette.inkSecondary
-                        )
-                    }
+                    Text(
+                        text = if (account?.isGuest == true) {
+                            "Tercihlerini saklamak için e-posta ile giriş yap."
+                        } else {
+                            "Planların cihazında güvenle saklanır"
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(14.dp))
             SofraSecondaryButton(
                 text = "Çıkış Yap",
                 onClick = onLogout,
@@ -117,70 +118,17 @@ fun ProfileSettingsScreen(
             )
         }
 
-        // Pil Optimizasyonu Kartı
+        // Aktif Plan Özeti & Düzenleme
         EditorialCard {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.BatterySaver,
-                    contentDescription = null,
-                    tint = palette.sage
-                )
-                Text(
-                    text = "Pil Optimizasyonu & Akıllı Hareket",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = palette.inkPrimary
-                )
-            }
-            Spacer(modifier = Modifier.height(6.dp))
-            Text(
-                text = "Sistem pil tasarrufunu otomatik algılar; arka planda çalışan gereksiz döngüleri durdurur ve GPU kare yükünü azaltır.",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
-            )
-            Spacer(modifier = Modifier.height(12.dp))
-
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text("Pil Dostu Animasyon Modu", style = MaterialTheme.typography.titleSmall, color = palette.inkPrimary)
-                    Text(
-                        text = buildString {
-                            append("Sistem Pil Tasarrufu: ")
-                            append(if (motion.systemPowerSaveMode) "Açık" else "Kapalı")
-                            if (motion.isLowBattery) append(", düşük pil algılandı")
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.inkMuted
-                    )
-                }
-                Switch(
-                    checked = preferences.batteryFriendlyMode,
-                    onCheckedChange = onToggleBatteryFriendly,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = palette.sage
-                    )
-                )
+                Text("Aktif Plan Tercihlerin", style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
+                MarketEmblem(market = preferences.market, size = 34.dp)
             }
-
-            Spacer(modifier = Modifier.height(10.dp))
-            MetricPill(
-                label = if (motion.reduceMotion) "Durum: Düşük Güç / Azaltılmış Hareket Aktif" else "Durum: Pürüzsüz Pil Dengeli Motion",
-                containerColor = if (motion.reduceMotion) palette.sageSoft else palette.primarySoft,
-                contentColor = if (motion.reduceMotion) palette.sage else palette.primaryPressed
-            )
-        }
-
-        // Aktif Plan Özeti & Düzenleme
-        EditorialCard {
-            Text("Aktif Plan Tercihlerin", style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(12.dp))
             PrefRow("Market", preferences.market.displayName)
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Kişi Sayısı", "${preferences.personCount} kişi")
@@ -191,7 +139,7 @@ fun ProfileSettingsScreen(
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Beslenme", preferences.dietPreference.displayName)
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
-            PrefRow("Mutfak Ekipmanı", "${preferences.kitchenEquipment.size} adet seçili")
+            PrefRow("Mutfak Ekipmanı", "${preferences.kitchenEquipment.size} ekipman")
 
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -207,55 +155,80 @@ fun ProfileSettingsScreen(
             )
         }
 
-        // İsteğe Bağlı Gemini API Anahtarı
-        EditorialCard {
-            Text(
-                text = "İsteğe Bağlı Gemini API Entegrasyonu",
-                style = MaterialTheme.typography.titleMedium,
-                color = palette.inkPrimary
-            )
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = "Boş bırakıldığında yerel akıllı planlayıcı çevrimdışı çalışır. Anahtar eklerseniz menü seçimi Gemini 2.5 Flash ile desteklenir.",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkSecondary
-            )
-            Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
-                value = apiKeyDraft,
-                onValueChange = {
-                    apiKeyDraft = it
-                    savedNotice = false
-                },
-                placeholder = { Text("AIza... (İsteğe bağlı)") },
-                visualTransformation = PasswordVisualTransformation(),
-                singleLine = true,
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = palette.primary,
-                    unfocusedBorderColor = palette.borderSubtle
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-            Spacer(modifier = Modifier.height(10.dp))
+        // İsteğe Bağlı Gelişmiş Ayarlar (varsayılan kapalı, temiz arayüz)
+        EditorialCard(contentPadding = PaddingValues(14.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .clickable { showAdvanced = !showAdvanced }
+                    .padding(horizontal = 4.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                SofraSecondaryButton(
-                    text = "Anahtarı Kaydet",
-                    onClick = {
-                        onUpdateGeminiKey(apiKeyDraft)
-                        savedNotice = true
-                    }
-                )
-                if (savedNotice) {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Kaydedildi",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = palette.sage
+                        text = "Gelişmiş Planlama Ayarları",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.inkPrimary
                     )
+                    Text(
+                        text = "İsteğe bağlı akıllı öneri anahtarı",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
+                }
+                Icon(
+                    imageVector = if (showAdvanced) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                    contentDescription = null,
+                    tint = palette.inkSecondary
+                )
+            }
+
+            AnimatedVisibility(
+                visible = showAdvanced,
+                enter = fadeIn(motion.softTween()) + expandVertically(motion.snappySpring()),
+                exit = fadeOut(motion.softTween()) + shrinkVertically(motion.snappySpring())
+            ) {
+                Column(modifier = Modifier.padding(top = 12.dp)) {
+                    OutlinedTextField(
+                        value = apiKeyDraft,
+                        onValueChange = {
+                            apiKeyDraft = it
+                            savedNotice = false
+                        },
+                        placeholder = { Text("İsteğe bağlı API anahtarı") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = palette.primary,
+                            unfocusedBorderColor = palette.borderSubtle
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        SofraSecondaryButton(
+                            text = "Kaydet",
+                            onClick = {
+                                onUpdateGeminiKey(apiKeyDraft)
+                                savedNotice = true
+                            }
+                        )
+                        if (savedNotice) {
+                            Text(
+                                text = "Kaydedildi",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.sage
+                            )
+                        }
+                    }
                 }
             }
         }

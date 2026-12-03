@@ -20,6 +20,11 @@
     "MetricPill",
     "MarketEmblem",
     "EquipmentIllustration",
-    "DishArtwork"
+    "DishArtwork",
+    "IngredientThumbnail",
+    "AnimatedStrokeCheck",
+    "AnimatedCounterText",
+    "AnimatedSegmentedBar",
+    "AnimatedArcRing"
   ]
 }

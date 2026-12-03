@@ -1,5 +1,12 @@
 package com.sofraplan.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +31,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DateRange
@@ -38,6 +46,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +66,10 @@ import com.sofraplan.app.ui.components.EditorialRuledBand
 import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.MetricPill
 import com.sofraplan.app.ui.components.SofraSecondaryButton
+import com.sofraplan.app.ui.motion.AnimatedArcRing
+import com.sofraplan.app.ui.motion.AnimatedCounterText
+import com.sofraplan.app.ui.motion.LocalMotionConfig
+import com.sofraplan.app.ui.motion.staggeredReveal
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
 import java.time.LocalDate
@@ -64,7 +77,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun WeeklyPlanScreen(
     plan: WeeklyMealPlan,
@@ -79,231 +92,286 @@ fun WeeklyPlanScreen(
     onGenerateNewWeek: () -> Unit
 ) {
     val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
     val activeDay = plan.days.getOrNull(selectedDayIndex) ?: plan.days.firstOrNull() ?: return
     val trLocale = remember { Locale.forLanguageTag("tr-TR") }
     val dayNameFormatter = remember { DateTimeFormatter.ofPattern("EEE", trLocale) }
     val dateFormatter = remember { DateTimeFormatter.ofPattern("d MMM", trLocale) }
     val fullDateFormatter = remember { DateTimeFormatter.ofPattern("d MMMM EEEE", trLocale) }
 
-    val dayRecipes = remember(activeDay) {
-        activeDay.meals.mapNotNull { meal ->
-            RecipeCatalog.byId(meal.recipeId)?.let { recipe -> meal to recipe }
-        }
-    }
-    val dayCalories = dayRecipes.sumOf { it.second.calories }
-    val dayProtein = dayRecipes.sumOf { it.second.proteinGrams }
-    val dayCostTl = (dayRecipes.sumOf { it.second.estimatedCostPerPersonTl } *
-        plan.personCount * plan.market.priceMultiplier).roundToInt()
-    val swapsRemaining = (activeDay.maxSwapsPerDay - activeDay.swapsUsed).coerceAtLeast(0)
-    val proteinGoalMet = dayProtein >= preferences.dailyProteinMinGrams
-
-    LazyColumn(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(palette.canvas),
-        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+            .background(palette.canvas)
+            .padding(top = 14.dp)
     ) {
-        // Üst Başlık & Market + Yeni Hafta
-        item(key = "header") {
+        // Üst Sabit Başlık & 7 Günlük Tarih Şeridi
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(end = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                MarketEmblem(market = plan.market, size = 38.dp)
+                Column {
+                    Text(
+                        text = "Hafta #${plan.weekNumber} Menün",
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = palette.inkPrimary
+                    )
+                    Text(
+                        text = "${plan.market.displayName}, ${plan.personCount} kişi",
+                        style = MaterialTheme.typography.bodySmall.monoFigure(),
+                        color = palette.inkSecondary
+                    )
+                }
+            }
+
+            Surface(
+                color = palette.primarySoft,
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.25f)),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onGenerateNewWeek)
             ) {
                 Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 10.dp),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    MarketEmblem(market = plan.market, size = 42.dp)
-                    Column {
-                        Text(
-                            text = "Hafta #${plan.weekNumber} Menün",
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = palette.inkPrimary
-                        )
-                        Text(
-                            text = "${plan.market.displayName}, ${plan.personCount} kişilik plan",
-                            style = MaterialTheme.typography.bodySmall.monoFigure(),
-                            color = palette.inkSecondary
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Rounded.DateRange,
+                        contentDescription = null,
+                        tint = palette.primaryPressed,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "Yeni Hafta",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = palette.primaryPressed
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(14.dp))
+
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(plan.days, key = { it.dateIso }) { day ->
+                val parsedDate = remember(day.dateIso) { LocalDate.parse(day.dateIso) }
+                val isSelected = day.dayIndex == selectedDayIndex
+                val chipBg by animateColorAsState(
+                    targetValue = if (isSelected) palette.primary else palette.surface,
+                    animationSpec = motion.softTween(180),
+                    label = "DayChipBg"
+                )
+                val chipTopColor by animateColorAsState(
+                    targetValue = if (isSelected) Color.White.copy(alpha = 0.9f) else palette.inkMuted,
+                    animationSpec = motion.softTween(180),
+                    label = "DayChipTopColor"
+                )
+                val chipDateColor by animateColorAsState(
+                    targetValue = if (isSelected) Color.White else palette.inkPrimary,
+                    animationSpec = motion.softTween(180),
+                    label = "DayChipDateColor"
+                )
+                val topTag = when (day.dayIndex) {
+                    0 -> "Bugün"
+                    1 -> "Yarın"
+                    else -> parsedDate.format(dayNameFormatter).replaceFirstChar { it.uppercase(trLocale) }
                 }
 
                 Surface(
-                    color = palette.primarySoft,
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.25f)),
+                    shape = RoundedCornerShape(16.dp),
+                    color = chipBg,
+                    border = if (isSelected) null else BorderStroke(1.dp, palette.borderSubtle),
                     modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable(onClick = onGenerateNewWeek)
+                        .widthIn(min = 76.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .clickable { onSelectDay(day.dayIndex) }
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(
+                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.DateRange,
-                            contentDescription = null,
-                            tint = palette.primaryPressed,
-                            modifier = Modifier.size(16.dp)
-                        )
                         Text(
-                            text = "Yeni Hafta",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.primaryPressed
+                            text = topTag,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = chipTopColor
+                        )
+                        Spacer(modifier = Modifier.height(3.dp))
+                        Text(
+                            text = parsedDate.format(dateFormatter),
+                            style = MaterialTheme.typography.labelLarge.monoFigure(),
+                            color = chipDateColor
                         )
                     }
                 }
             }
         }
 
-        // 7 Günlük Gerçek Tarih Şeridi
-        item(key = "date_strip") {
-            LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                items(plan.days, key = { it.dateIso }) { day ->
-                    val parsedDate = remember(day.dateIso) { LocalDate.parse(day.dateIso) }
-                    val isSelected = day.dayIndex == selectedDayIndex
-                    val topTag = when (day.dayIndex) {
-                        0 -> "Bugün"
-                        1 -> "Yarın"
-                        else -> parsedDate.format(dayNameFormatter).replaceFirstChar { it.uppercase(trLocale) }
-                    }
+        Spacer(modifier = Modifier.height(14.dp))
 
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (isSelected) palette.primary else palette.surface,
-                        border = if (isSelected) null else BorderStroke(1.dp, palette.borderSubtle),
-                        modifier = Modifier
-                            .widthIn(min = 78.dp)
-                            .clip(RoundedCornerShape(16.dp))
-                            .clickable { onSelectDay(day.dayIndex) }
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 10.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+        // Gün Değiştiğinde Yumuşak Yatay/Saydam İçerik Geçişi
+        AnimatedContent(
+            targetState = activeDay.dayIndex,
+            transitionSpec = {
+                if (motion.reduceMotion) {
+                    fadeIn(motion.softTween()) togetherWith fadeOut(motion.softTween())
+                } else {
+                    val forward = targetState >= initialState
+                    val slideIn = slideInHorizontally(motion.softTween(220)) { if (forward) it / 8 else -it / 8 } + fadeIn(motion.softTween(200))
+                    val slideOut = slideOutHorizontally(motion.softTween(160)) { if (forward) -it / 10 else it / 10 } + fadeOut(motion.softTween(140))
+                    slideIn togetherWith slideOut
+                }
+            },
+            modifier = Modifier.weight(1f),
+            label = "DayMealsTransition"
+        ) { displayedDayIdx ->
+            val displayedDay = plan.days.getOrNull(displayedDayIdx) ?: activeDay
+            val dayRecipes = remember(displayedDay) {
+                displayedDay.meals.mapNotNull { meal ->
+                    RecipeCatalog.byId(meal.recipeId)?.let { recipe -> meal to recipe }
+                }
+            }
+            val dayCalories = dayRecipes.sumOf { it.second.calories }
+            val dayProtein = dayRecipes.sumOf { it.second.proteinGrams }
+            val dayCostTl = (dayRecipes.sumOf { it.second.estimatedCostPerPersonTl } *
+                plan.personCount * plan.market.priceMultiplier).roundToInt()
+            val swapsRemaining = (displayedDay.maxSwapsPerDay - displayedDay.swapsUsed).coerceAtLeast(0)
+            val proteinGoalMet = dayProtein >= preferences.dailyProteinMinGrams
+
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(horizontal = 20.dp, vertical = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                item(key = "day_summary") {
+                    val formattedFullDate = remember(displayedDay.dateIso) {
+                        LocalDate.parse(displayedDay.dateIso).format(fullDateFormatter)
+                            .replaceFirstChar { it.uppercase(trLocale) }
+                    }
+                    val calProgress = (dayCalories.toFloat() / preferences.dailyCalorieTarget.coerceAtLeast(1))
+                    val protProgress = (dayProtein.toFloat() / preferences.dailyProteinMinGrams.coerceAtLeast(1))
+
+                    EditorialRuledBand(backgroundColor = palette.surface) {
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                            itemVerticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = topTag,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isSelected) Color.White.copy(alpha = 0.9f) else palette.inkMuted
+                            Column(modifier = Modifier.padding(end = 8.dp)) {
+                                Text(
+                                    text = if (displayedDay.dayIndex == 0) "Bugünün Öğünleri" else "Günün Öğünleri",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = palette.inkPrimary
+                                )
+                                Text(
+                                    text = formattedFullDate,
+                                    style = MaterialTheme.typography.bodySmall.monoFigure(),
+                                    color = palette.inkSecondary
+                                )
+                            }
+                            MetricPill(
+                                label = if (swapsRemaining > 0) "Değiştirme $swapsRemaining/1" else "Değiştirme kullanıldı",
+                                containerColor = if (swapsRemaining > 0) palette.primarySoft else palette.surfaceWell,
+                                contentColor = if (swapsRemaining > 0) palette.primaryPressed else palette.inkMuted,
+                                useMono = true
                             )
-                            Spacer(modifier = Modifier.height(3.dp))
-                            Text(
-                                text = parsedDate.format(dateFormatter),
-                                style = MaterialTheme.typography.labelLarge.monoFigure(),
-                                color = if (isSelected) Color.White else palette.inkPrimary
+                        }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+                        HorizontalDivider(color = palette.borderSubtle)
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(IntrinsicSize.Min),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            MacroStatColumn(
+                                label = "Günlük Kalori",
+                                value = "$dayCalories kcal",
+                                sub = "Hedef ${preferences.dailyCalorieTarget}",
+                                accent = palette.primary,
+                                progress = calProgress,
+                                modifier = Modifier.weight(1f)
                             )
+                            VerticalDivider(
+                                color = palette.borderSubtle,
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .padding(horizontal = 6.dp)
+                            )
+                            MacroStatColumn(
+                                label = "Protein",
+                                value = "$dayProtein g",
+                                sub = if (proteinGoalMet) "Hedef tamam" else "Min ${preferences.dailyProteinMinGrams} g",
+                                accent = palette.sage,
+                                progress = protProgress,
+                                modifier = Modifier.weight(1f)
+                            )
+                            VerticalDivider(
+                                color = palette.borderSubtle,
+                                modifier = Modifier
+                                    .fillMaxHeight()
+                                    .padding(horizontal = 6.dp)
+                            )
+                            Column(
+                                modifier = Modifier
+                                    .weight(0.9f)
+                                    .padding(vertical = 2.dp, horizontal = 2.dp)
+                            ) {
+                                Text(text = "Tahmini Tutar", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                AnimatedCounterText(
+                                    text = "${formatTl(dayCostTl)} ₺",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).monoFigure(),
+                                    color = palette.inkPrimary
+                                )
+                                Text(text = "${plan.personCount} kişi", style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
+                            }
                         }
                     }
                 }
-            }
-        }
 
-        // Seçili Günün Özeti & Kalan 1 Değiştirme Hakkı (Editorial Ruled Band)
-        item(key = "day_summary") {
-            val formattedFullDate = remember(activeDay.dateIso) {
-                LocalDate.parse(activeDay.dateIso).format(fullDateFormatter)
-                    .replaceFirstChar { it.uppercase(trLocale) }
-            }
-            EditorialRuledBand(backgroundColor = palette.surface) {
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    itemVerticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(modifier = Modifier.padding(end = 8.dp)) {
-                        Text(
-                            text = if (activeDay.dayIndex == 0) "Bugünün Öğünleri" else "Günün Öğünleri",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = palette.inkPrimary
-                        )
-                        Text(
-                            text = formattedFullDate,
-                            style = MaterialTheme.typography.bodySmall.monoFigure(),
-                            color = palette.inkSecondary
-                        )
+                items(dayRecipes, key = { it.first.id }) { (plannedMeal, recipe) ->
+                    val fullDateLabel = remember(displayedDay.dateIso) {
+                        LocalDate.parse(displayedDay.dateIso).format(fullDateFormatter)
+                            .replaceFirstChar { it.uppercase(trLocale) }
                     }
-                    MetricPill(
-                        label = if (swapsRemaining > 0) "Değiştirme $swapsRemaining/1" else "Değiştirme kullanıldı",
-                        containerColor = if (swapsRemaining > 0) palette.primarySoft else palette.surfaceWell,
-                        contentColor = if (swapsRemaining > 0) palette.primaryPressed else palette.inkMuted,
-                        useMono = true
+                    MealPlanCard(
+                        plannedMeal = plannedMeal,
+                        recipe = recipe,
+                        canSwap = swapsRemaining > 0,
+                        onViewRecipe = { onOpenRecipe(recipe, fullDateLabel, plannedMeal.slot.displayName) },
+                        onSwapClick = { onRequestSwap(displayedDay.dayIndex, plannedMeal) }
                     )
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = palette.borderSubtle)
-                Spacer(modifier = Modifier.height(12.dp))
-
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(IntrinsicSize.Min),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    MacroStatColumn(
-                        label = "Günlük Kalori",
-                        value = "$dayCalories kcal",
-                        sub = "Hedef ${preferences.dailyCalorieTarget}",
-                        accent = palette.primary,
-                        modifier = Modifier.weight(1f)
-                    )
-                    VerticalDivider(
-                        color = palette.borderSubtle,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 8.dp)
-                    )
-                    MacroStatColumn(
-                        label = "Protein",
-                        value = "$dayProtein g",
-                        sub = if (proteinGoalMet) "Alt limit aşıldı" else "Min ${preferences.dailyProteinMinGrams} g",
-                        accent = palette.sage,
-                        modifier = Modifier.weight(1f)
-                    )
-                    VerticalDivider(
-                        color = palette.borderSubtle,
-                        modifier = Modifier
-                            .fillMaxHeight()
-                            .padding(horizontal = 8.dp)
-                    )
-                    MacroStatColumn(
-                        label = "Tahmini Tutar",
-                        value = "${formatTl(dayCostTl)} ₺",
-                        sub = "${plan.personCount} kişi",
-                        accent = palette.inkPrimary,
-                        modifier = Modifier.weight(1f)
-                    )
+                item(key = "bottom_spacer") {
+                    Spacer(modifier = Modifier.height(8.dp))
                 }
             }
-        }
-
-        // Öğün Kartları
-        items(dayRecipes, key = { it.first.id }) { (plannedMeal, recipe) ->
-            val fullDateLabel = remember(activeDay.dateIso) {
-                LocalDate.parse(activeDay.dateIso).format(fullDateFormatter)
-                    .replaceFirstChar { it.uppercase(trLocale) }
-            }
-            MealPlanCard(
-                plannedMeal = plannedMeal,
-                recipe = recipe,
-                canSwap = swapsRemaining > 0,
-                onViewRecipe = { onOpenRecipe(recipe, fullDateLabel, plannedMeal.slot.displayName) },
-                onSwapClick = { onRequestSwap(activeDay.dayIndex, plannedMeal) }
-            )
         }
     }
 
-    // Günlük 1 Defalık Yemek Değiştirme Bottom Sheet'i
+    // Günlük 1 Defalık Yemek Değiştirme Bottom Sheet'i (gerçek yemek görselleriyle)
     if (swapPicker != null) {
         ModalBottomSheet(
             onDismissRequest = onDismissSwap,
@@ -323,7 +391,7 @@ fun WeeklyPlanScreen(
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Bugün kalan 1 değiştirme hakkınla alerji ve ekipmanına uygun yeni bir tarif seçebilirsin.",
+                    text = "Seçimin sonrası alışveriş listesi otomatik güncellenir.",
                     style = MaterialTheme.typography.bodySmall,
                     color = palette.inkSecondary
                 )
@@ -331,11 +399,12 @@ fun WeeklyPlanScreen(
 
                 LazyColumn(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.height(380.dp)
+                    modifier = Modifier.height(400.dp)
                 ) {
-                    items(swapPicker.candidates.take(10), key = { it.id }) { candidate ->
+                    itemsIndexed(swapPicker.candidates.take(12), key = { _, it -> it.id }) { idx, candidate ->
                         EditorialCard(
                             onClick = { onConfirmSwap(candidate.id) },
+                            modifier = Modifier.staggeredReveal(idx, key = candidate.id),
                             contentPadding = PaddingValues(12.dp)
                         ) {
                             Row(
@@ -343,15 +412,15 @@ fun WeeklyPlanScreen(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
                                 DishArtwork(
-                                    style = candidate.dishVisualStyle,
-                                    primaryHex = candidate.primaryColorHex,
-                                    accentHex = candidate.accentColorHex,
-                                    size = 58.dp
+                                    recipeId = candidate.id,
+                                    title = candidate.title,
+                                    size = 64.dp,
+                                    cornerRadius = 12.dp
                                 )
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
                                         text = candidate.title,
-                                        style = MaterialTheme.typography.titleSmall,
+                                        style = MaterialTheme.typography.titleMedium,
                                         color = palette.inkPrimary
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
@@ -363,7 +432,7 @@ fun WeeklyPlanScreen(
                                         VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
                                         Text("${candidate.calories} kcal", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkSecondary)
                                         VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
-                                        Text("${candidate.proteinGrams} g protein", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.sage)
+                                        Text("${candidate.proteinGrams} g", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold).monoFigure(), color = palette.sage)
                                     }
                                 }
                                 MetricPill(
@@ -386,20 +455,31 @@ private fun MacroStatColumn(
     value: String,
     sub: String,
     accent: Color,
+    progress: Float,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalSofraPalette.current
-    Column(
-        modifier = modifier.padding(vertical = 2.dp, horizontal = 2.dp)
+    Row(
+        modifier = modifier.padding(vertical = 2.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(text = label, style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = value,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).monoFigure(),
-            color = accent
+        AnimatedArcRing(
+            progress = progress,
+            ringColor = accent,
+            trackColor = palette.surfaceWell,
+            size = 32.dp,
+            strokeWidth = 3.5.dp
         )
-        Text(text = sub, style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
+        Column {
+            Text(text = label, style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
+            AnimatedCounterText(
+                text = value,
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold).monoFigure(),
+                color = accent
+            )
+            Text(text = sub, style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
+        }
     }
 }
 
@@ -410,10 +490,15 @@ private fun MealPlanCard(
     recipe: Recipe,
     canSwap: Boolean,
     onViewRecipe: () -> Unit,
-    onSwapClick: () -> Unit
+    onSwapClick: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalSofraPalette.current
-    EditorialCard(contentPadding = PaddingValues(16.dp)) {
+    EditorialCard(
+        onClick = onViewRecipe,
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp)
+    ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -457,10 +542,10 @@ private fun MealPlanCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             DishArtwork(
-                style = recipe.dishVisualStyle,
-                primaryHex = recipe.primaryColorHex,
-                accentHex = recipe.accentColorHex,
-                size = 76.dp
+                recipeId = recipe.id,
+                title = recipe.title,
+                size = 86.dp,
+                cornerRadius = 14.dp
             )
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -508,17 +593,14 @@ private fun MealPlanCard(
                 shape = RoundedCornerShape(12.dp),
                 modifier = Modifier
                     .weight(1f)
-                    .heightIn(min = 48.dp)
+                    .height(48.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .clickable(onClick = onViewRecipe)
             ) {
-                Box(
-                    modifier = Modifier.padding(vertical = 12.dp),
-                    contentAlignment = Alignment.Center
-                ) {
+                Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = "Tarifi Gör",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                         color = Color.White
                     )
                 }
@@ -527,7 +609,8 @@ private fun MealPlanCard(
             SofraSecondaryButton(
                 text = if (canSwap) "Değiştir" else "Hak Doldu",
                 enabled = canSwap,
-                onClick = onSwapClick
+                onClick = onSwapClick,
+                modifier = Modifier.widthIn(min = 104.dp)
             )
         }
     }

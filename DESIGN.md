@@ -50,6 +50,11 @@ components:
   - MarketEmblem
   - EquipmentIllustration
   - DishArtwork
+  - IngredientThumbnail
+  - AnimatedStrokeCheck
+  - AnimatedCounterText
+  - AnimatedSegmentedBar
+  - AnimatedArcRing
 ---
 
 # DESIGN.md — SofraPlan Görsel ve Hareket Sistemi
@@ -84,10 +89,9 @@ Tüm metin ve denetim renkleri açık zeminde WCAG AA (>= 4.5:1) kontrast oranı
 - `EditorialCard`, `EditorialRuledBand`, `EditorialSlider`, `QuietStepHeader`, `SofraPrimaryButton`, `SofraSecondaryButton`, `MetricPill`, `SofraBrandMark`, `MarketEmblem`, `EquipmentIllustration`, `DishArtwork`.
 - Etkileşimli düğme, ikon düğmesi ve bölüm başlıklarında en az `48dp` yükseklik/dokunma hedefi korunur.
 
-## 7. Motion & Battery Optimization
-- `BatteryAwareMotionConfig`, sistem Güç Tasarrufu Modu (`PowerManager.isPowerSaveMode`), düşük pil durumu, sistem `ANIMATOR_DURATION_SCALE` ve kullanıcının **"Pil Dostu Animasyon Modu"** tercihini dinler.
-- Azaltılmış hareket etkinken (`reduceMotion == true`) sonsuz döngüler (`InfiniteTransition`) durur ve geçişler kısa `softTween(120ms)` ile çalışır.
-- Tüm sonsuz geçişler `Lifecycle.State.STARTED` iken aktiftir; uygulama arka plandayken GPU/CPU tüketimi sıfırlanır.
+## 7. Motion & Background Efficiency
+- `BatteryAwareMotionConfig` ve `SofraAnimations.kt` (`AnimatedStrokeCheck`, `AnimatedCounterText`, `AnimatedSegmentedBar`, `AnimatedArcRing`, `staggeredReveal`, `rememberBouncyInteraction`) kullanıcıya teknik pil ayarları veya bildirimleri göstermeden arka planda otomatik güç tasarrufu algılaması uygular.
+- Sistem Güç Tasarrufu Modu (`PowerManager.isPowerSaveMode`), düşük pil, `ANIMATOR_DURATION_SCALE` ve yaşam döngüsü (`Lifecycle.State.STARTED`) değişimlerinde sonsuz döngüler otomatik durur.
 
 ## 8. Accessibility & Responsive Guarantees
 - Material 3 light color scheme ve `LocalSofraPalette` tutarlıdır; hiçbir ekranda sistem koyu mod zorlanmaz veya metin kontrastı `4.5:1` altına düşmez.

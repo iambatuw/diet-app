@@ -19,6 +19,30 @@ object ShoppingListAggregator {
         ShoppingCategory.BAHARAT_SOS
     )
 
+    private fun normalizeGroceryKeyAndName(rawName: String, unit: String): Pair<String, String> {
+        val clean = rawName
+            .replace(Regex("\\s*\\(Sos İçin\\)", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\s*\\(Önceden Islatılmış\\)", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\s*\\(Islatılmış\\)", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("\\s*\\(Kırılmış\\)", RegexOption.IGNORE_CASE), "")
+            .trim()
+        val display = when (clean.lowercase()) {
+            "olgun muz" -> "Muz"
+            "haşlanmış patates", "büyük boy kumpir patates" -> "Patates"
+            "rendelenmiş kaşar peyniri", "cheddar veya kaşar peyniri" -> "Kaşar Peyniri"
+            "taze kaşar veya mozzarella", "mini mozzarella veya beyaz peynir" -> "Mozzarella Peyniri"
+            "süzme yoğurt (veya bitkisel yoğurt)" -> "Süzme Yoğurt"
+            "penne veya burgu makarna", "burgu makarna" -> "Makarna (Penne / Burgu)"
+            "spagetti veya fusilli makarna" -> "Spagetti Makarna"
+            "tagliatelle veya fettuccine makarna" -> "Fettuccine Makarna"
+            "yasemin pirinç", "yasemin veya baldo pirinç", "kırık pirinç" -> "Yasemin / Baldo Pirinç"
+            "küçük tortilla / lavaş", "ince lavaş ekmeği" -> "Tam Buğday Lavaş"
+            else -> clean
+        }
+        val key = "${display.lowercase()}::${unit.trim().lowercase()}"
+        return key to display
+    }
+
     fun buildCategorizedList(plan: WeeklyMealPlan): Map<ShoppingCategory, List<ShoppingLineItem>> {
         val accumulator = mutableMapOf<String, MutableAggregate>()
         val people = plan.personCount.coerceAtLeast(1)
@@ -28,7 +52,8 @@ object ShoppingListAggregator {
             for (planned in day.meals) {
                 val recipe = RecipeCatalog.byId(planned.recipeId) ?: continue
                 for (ing in recipe.ingredients) {
-                    val key = "${ing.category.name}::${ing.name.trim().lowercase()}"
+                    val (normKey, normName) = normalizeGroceryKeyAndName(ing.name, ing.unit)
+                    val key = "${ing.category.name}::$normKey"
                     val existing = accumulator[key]
                     val scaledAmount = ing.amountPerPerson * people
                     val scaledCost = ing.estimatedBasePriceTl * people * priceMult
@@ -36,6 +61,7 @@ object ShoppingListAggregator {
                     if (existing == null) {
                         accumulator[key] = MutableAggregate(
                             key = key,
+                            displayName = normName,
                             template = ing,
                             totalAmount = scaledAmount,
                             totalCostTl = scaledCost
@@ -49,9 +75,9 @@ object ShoppingListAggregator {
         }
 
         val items = accumulator.values.map { agg ->
-            val item = ShoppingLineItem(
+            ShoppingLineItem(
                 key = agg.key,
-                name = agg.template.name,
+                name = agg.displayName,
                 category = agg.template.category,
                 totalAmount = agg.totalAmount,
                 unit = agg.template.unit,
@@ -60,7 +86,6 @@ object ShoppingListAggregator {
                 isChecked = agg.key in plan.checkedShoppingKeys,
                 isPantryStaple = agg.template.isPantryStaple
             )
-            item
         }
 
         val grouped = items.groupBy { it.category }
@@ -100,6 +125,7 @@ object ShoppingListAggregator {
 
     private data class MutableAggregate(
         val key: String,
+        val displayName: String,
         val template: IngredientItem,
         var totalAmount: Double,
         var totalCostTl: Double

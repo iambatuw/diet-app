@@ -1,36 +1,45 @@
 package com.sofraplan.app.ui.components
 
+import androidx.annotation.DrawableRes
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.sofraplan.app.data.model.DishVisualStyle
+import com.sofraplan.app.R
+import com.sofraplan.app.data.model.CuisineVibe
 import com.sofraplan.app.data.model.KitchenEquipment
+import com.sofraplan.app.data.model.ShoppingCategory
 import com.sofraplan.app.data.model.TurkishMarket
-import com.sofraplan.app.ui.theme.DisplayFontFamily
+import com.sofraplan.app.ui.motion.LocalMotionConfig
+import com.sofraplan.app.ui.theme.LocalSofraPalette
 
 /**
  * SofraPlan özgün mimari marka arması:
  * Alt kısımda espresso seramik sofra çanağı, üstte güneş/ocak kubbesi
- * ve tepede taze adaçayı yaprağı formu (jenerik çatal-kaşık klişesi yok).
+ * ve tepede taze adaçayı yaprağı formu.
  */
 @Composable
 fun SofraBrandMark(
@@ -41,7 +50,6 @@ fun SofraBrandMark(
         val w = this.size.width
         val h = this.size.height
 
-        // Sıcak fildişi daire taban + ince taş çerçeve
         drawCircle(color = Color(0xFFFFEFE3), radius = w * 0.48f, center = Offset(w * 0.5f, h * 0.5f))
         drawCircle(
             color = Color(0xFFE6DACB),
@@ -50,7 +58,6 @@ fun SofraBrandMark(
             style = Stroke(width = w * 0.03f)
         )
 
-        // Üst sıcak turuncu güneş/ocak yarım dairesi
         drawArc(
             color = Color(0xFFF26419),
             startAngle = 180f,
@@ -60,7 +67,6 @@ fun SofraBrandMark(
             size = Size(w * 0.50f, h * 0.46f)
         )
 
-        // Tepede ince adaçayı yeşili yaprak/buhar formu
         val leaf = Path().apply {
             moveTo(w * 0.50f, h * 0.14f)
             cubicTo(w * 0.56f, h * 0.20f, w * 0.56f, h * 0.27f, w * 0.50f, h * 0.31f)
@@ -69,7 +75,6 @@ fun SofraBrandMark(
         }
         drawPath(leaf, color = Color(0xFF236E4E))
 
-        // Alt espresso seramik kase gövdesi
         val bowl = Path().apply {
             moveTo(w * 0.18f, h * 0.53f)
             lineTo(w * 0.82f, h * 0.53f)
@@ -79,7 +84,6 @@ fun SofraBrandMark(
         }
         drawPath(bowl, color = Color(0xFF1C1917))
 
-        // Kase içi ince porselen ışık çizgisi
         val rimHighlight = Path().apply {
             moveTo(w * 0.31f, h * 0.63f)
             quadraticTo(w * 0.41f, h * 0.73f, w * 0.56f, h * 0.73f)
@@ -92,31 +96,60 @@ fun SofraBrandMark(
     }
 }
 
+@DrawableRes
+fun marketLogoRes(market: TurkishMarket): Int = when (market) {
+    TurkishMarket.MIGROS -> R.drawable.market_migros
+    TurkishMarket.BIM -> R.drawable.market_bim
+    TurkishMarket.A101 -> R.drawable.market_a101
+    TurkishMarket.SOK -> R.drawable.market_sok
+    TurkishMarket.CARREFOURSA -> R.drawable.market_carrefoursa
+    TurkishMarket.FILE -> R.drawable.market_file
+    TurkishMarket.MACROCENTER -> R.drawable.market_macrocenter
+    TurkishMarket.TARIM_KREDI -> R.drawable.market_tarimkredi
+}
+
+/**
+ * Resmî Türk market logolarını orijinal oranlarında yüksek kontrastlı plaket içinde sunar.
+ */
 @Composable
 fun MarketEmblem(
     market: TurkishMarket,
     modifier: Modifier = Modifier,
-    size: Dp = 46.dp
+    size: Dp = 44.dp
 ) {
-    val accent = Color(market.accentHex)
-    val bg = Color(market.secondaryHex)
+    val palette = LocalSofraPalette.current
+    val logoBg = if (market == TurkishMarket.SOK) Color(0xFFFFF200) else Color.White
+    val plaqueWidth = size * 1.48f
+    val plaqueShape = RoundedCornerShape(12.dp)
+
     Box(
         modifier = modifier
-            .size(size)
-            .clip(RoundedCornerShape(12.dp))
-            .background(bg)
-            .border(1.dp, accent.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+            .size(width = plaqueWidth, height = size)
+            .clip(plaqueShape)
+            .background(logoBg)
+            .border(1.dp, palette.borderSubtle, plaqueShape)
+            .padding(if (market == TurkishMarket.SOK) 3.dp else 5.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = market.badgeCode,
-            color = accent,
-            fontFamily = DisplayFontFamily,
-            fontWeight = FontWeight.ExtraBold,
-            fontSize = if (market.badgeCode.length >= 4) 11.sp else if (market.badgeCode.length == 3) 13.sp else 16.sp,
-            letterSpacing = (-0.5).sp
+        Image(
+            painter = painterResource(id = marketLogoRes(market)),
+            contentDescription = "${market.displayName} logosu",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier.fillMaxSize()
         )
     }
+}
+
+@DrawableRes
+fun equipmentPhotoRes(equipment: KitchenEquipment): Int = when (equipment) {
+    KitchenEquipment.OCAK -> R.drawable.eq_ocak
+    KitchenEquipment.FIRIN -> R.drawable.eq_firin
+    KitchenEquipment.IZGARA -> R.drawable.eq_izgara
+    KitchenEquipment.RONDO -> R.drawable.eq_rondo
+    KitchenEquipment.MIKRODALGA -> R.drawable.eq_mikrodalga
+    KitchenEquipment.AIRFRYER -> R.drawable.eq_airfryer
+    KitchenEquipment.TOST_MAKINESI -> R.drawable.eq_tost
+    KitchenEquipment.DUDUKLU -> R.drawable.eq_duduklu
 }
 
 @Composable
@@ -124,372 +157,262 @@ fun EquipmentIllustration(
     equipment: KitchenEquipment,
     selected: Boolean,
     modifier: Modifier = Modifier,
-    size: Dp = 64.dp
+    size: Dp = 86.dp
 ) {
-    val strokeColor = if (selected) Color(0xFF1C1917) else Color(0xFF57534E)
-    val accent = if (selected) Color(0xFFF26419) else Color(0xFFD6CEC2)
-    val fillSoft = if (selected) Color(0xFFFFE5D4) else Color(0xFFF3ECE2)
+    val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
 
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val stroke = Stroke(width = w * 0.048f, cap = StrokeCap.Round)
+    val borderColor by animateColorAsState(
+        targetValue = if (selected) palette.primary else palette.borderSubtle,
+        animationSpec = motion.softTween(180),
+        label = "EquipBorder"
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (selected && !motion.reduceMotion) 1.03f else 1f,
+        animationSpec = motion.snappySpring(),
+        label = "EquipScale"
+    )
+    val shape = RoundedCornerShape(14.dp)
 
-        when (equipment) {
-            KitchenEquipment.OCAK -> {
-                // Ocak tablası + alev tacı
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.14f, h * 0.56f),
-                    size = Size(w * 0.72f, h * 0.26f),
-                    cornerRadius = CornerRadius(w * 0.08f, w * 0.08f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.14f, h * 0.56f),
-                    size = Size(w * 0.72f, h * 0.26f),
-                    cornerRadius = CornerRadius(w * 0.08f, w * 0.08f),
-                    style = stroke
-                )
-                // Izgara çizgisi
-                drawLine(strokeColor, Offset(w * 0.20f, h * 0.48f), Offset(w * 0.80f, h * 0.48f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
-                // 3 Alev dili
-                val flameXs = listOf(0.34f, 0.50f, 0.66f)
-                flameXs.forEachIndexed { idx, fx ->
-                    val peak = if (idx == 1) 0.20f else 0.26f
-                    val path = Path().apply {
-                        moveTo(w * (fx - 0.06f), h * 0.45f)
-                        quadraticTo(w * fx, h * peak, w * (fx + 0.06f), h * 0.45f)
-                        close()
-                    }
-                    drawPath(path, color = accent)
-                }
-                // Düğmeler
-                drawCircle(strokeColor, radius = w * 0.04f, center = Offset(w * 0.30f, h * 0.69f))
-                drawCircle(accent, radius = w * 0.04f, center = Offset(w * 0.50f, h * 0.69f))
-                drawCircle(strokeColor, radius = w * 0.04f, center = Offset(w * 0.70f, h * 0.69f))
+    Box(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
             }
+            .clip(shape)
+            .background(palette.canvas)
+            .border(if (selected) 1.5.dp else 1.dp, borderColor, shape),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = equipmentPhotoRes(equipment)),
+            contentDescription = equipment.displayName,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
 
-            KitchenEquipment.FIRIN -> {
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.15f, h * 0.16f),
-                    size = Size(w * 0.70f, h * 0.68f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.15f, h * 0.16f),
-                    size = Size(w * 0.70f, h * 0.68f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f),
-                    style = stroke
-                )
-                // Fırın camı
-                drawRoundRect(
-                    color = accent.copy(alpha = 0.28f),
-                    topLeft = Offset(w * 0.24f, h * 0.36f),
-                    size = Size(w * 0.52f, h * 0.36f),
-                    cornerRadius = CornerRadius(w * 0.06f, w * 0.06f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.24f, h * 0.36f),
-                    size = Size(w * 0.52f, h * 0.36f),
-                    cornerRadius = CornerRadius(w * 0.06f, w * 0.06f),
-                    style = Stroke(width = w * 0.036f)
-                )
-                // Isı dalgası & düğmeler
-                drawLine(accent, Offset(w * 0.32f, h * 0.56f), Offset(w * 0.68f, h * 0.56f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
-                drawCircle(strokeColor, radius = w * 0.035f, center = Offset(w * 0.30f, h * 0.26f))
-                drawCircle(accent, radius = w * 0.035f, center = Offset(w * 0.50f, h * 0.26f))
-                drawCircle(strokeColor, radius = w * 0.035f, center = Offset(w * 0.70f, h * 0.26f))
-            }
+@DrawableRes
+fun recipePhotoRes(recipeId: String): Int = when (recipeId) {
+    "kah_simit_labne_yumurta" -> R.drawable.dish_kah_simit_labne_yumurta
+    "kah_chia_puding_sutlu" -> R.drawable.dish_kah_chia_puding_sutlu
+    "ara_muzlu_pankek_fit" -> R.drawable.dish_ara_muzlu_pankek_fit
+    "ara_sutlac_fit_tatli" -> R.drawable.dish_ara_sutlac_fit_tatli
+    "ana_latin_tavuklu_kinoa_taco" -> R.drawable.dish_ana_latin_tavuklu_kinoa_taco
+    "ana_meksika_acili_kiymali_taco" -> R.drawable.dish_ana_meksika_acili_kiymali_taco
+    "ana_anadolu_kuru_fasulye_pilav" -> R.drawable.dish_ana_anadolu_kuru_fasulye_pilav
+    "ana_firin_mucver_yogurt" -> R.drawable.dish_ana_firin_mucver_yogurt
+    "ana_asya_kirmizi_kori_nohut" -> R.drawable.dish_ana_asya_kirmizi_kori_nohut
+    "ana_izgara_hindi_patates_salata" -> R.drawable.dish_ana_izgara_hindi_patates_salata
+    "ana_kremali_mantar_tavuk_makarna" -> R.drawable.dish_ana_kremali_mantar_tavuk_makarna
+    "ana_soguk_pesto_makarna_salatasi" -> R.drawable.dish_ana_soguk_pesto_makarna_salatasi
+    "kah_menemen_lor" -> R.drawable.dish_kah_menemen_lor
+    "kah_yulaf_tahini_kase" -> R.drawable.dish_kah_yulaf_tahini_kase
+    "kah_avokado_tost_yumurta" -> R.drawable.dish_kah_avokado_tost_yumurta
+    "kah_serpme_fit_tabak" -> R.drawable.dish_kah_serpme_fit_tabak
+    "kah_tofu_scramble_vegan" -> R.drawable.dish_kah_tofu_scramble_vegan
+    "kah_airfryer_borek_omlet" -> R.drawable.dish_kah_airfryer_borek_omlet
+    "ara_kefir_badem_meyve" -> R.drawable.dish_ara_kefir_badem_meyve
+    "ara_hurma_kakao_truff" -> R.drawable.dish_ara_hurma_kakao_truff
+    "ara_suzme_yogurt_granola" -> R.drawable.dish_ara_suzme_yogurt_granola
+    "ara_kasarli_tost_yarim" -> R.drawable.dish_ara_kasarli_tost_yarim
+    "ara_mercimek_corbasi_kupa" -> R.drawable.dish_ara_mercimek_corbasi_kupa
+    "ana_asya_teriyaki_tavuk_pilav" -> R.drawable.dish_ana_asya_teriyaki_tavuk_pilav
+    "ana_meksika_tavuk_fajita_lavas" -> R.drawable.dish_ana_meksika_tavuk_fajita_lavas
+    "ana_airfryer_baharatli_tavuk_patates" -> R.drawable.dish_ana_airfryer_baharatli_tavuk_patates
+    "ana_salcali_tavuklu_makarna" -> R.drawable.dish_ana_salcali_tavuklu_makarna
+    "ana_tavuk_sezar_soguk_salata" -> R.drawable.dish_ana_tavuk_sezar_soguk_salata
+    "ana_firin_izmir_kofte_patates" -> R.drawable.dish_ana_firin_izmir_kofte_patates
+    "ana_duduklu_etli_nohut_pilav" -> R.drawable.dish_ana_duduklu_etli_nohut_pilav
+    "ana_latin_chimichurri_biftek_kase" -> R.drawable.dish_ana_latin_chimichurri_biftek_kase
+    "ana_acili_tantuni_durum" -> R.drawable.dish_ana_acili_tantuni_durum
+    "ana_firin_somon_sebze_patates" -> R.drawable.dish_ana_firin_somon_sebze_patates
+    "ana_ton_balikli_meksika_salatasi" -> R.drawable.dish_ana_ton_balikli_meksika_salatasi
+    "ana_ton_makarna_akdeniz" -> R.drawable.dish_ana_ton_makarna_akdeniz
+    "ana_vegan_asya_tofu_noodle" -> R.drawable.dish_ana_vegan_asya_tofu_noodle
+    "ana_vegan_mercimek_bolonez_makarna" -> R.drawable.dish_ana_vegan_mercimek_bolonez_makarna
+    "ana_vegan_meksika_burrito_kasesi" -> R.drawable.dish_ana_vegan_meksika_burrito_kasesi
+    "ana_vejetaryen_airfryer_halloumi_patates" -> R.drawable.dish_ana_vejetaryen_airfryer_halloumi_patates
+    "ana_anadolu_yogurtlu_bulgur_koftesi" -> R.drawable.dish_ana_anadolu_yogurtlu_bulgur_koftesi
+    "ana_vegan_karnabahar_nohut_firin" -> R.drawable.dish_ana_vegan_karnabahar_nohut_firin
+    "ana_dusuk_karb_tavuk_guvec" -> R.drawable.dish_ana_dusuk_karb_tavuk_guvec
+    "ana_ekmek_arasi_tost_tavuk_pesto" -> R.drawable.dish_ana_ekmek_arasi_tost_tavuk_pesto
+    "ana_mikrodalga_pratik_patates_kumpir" -> R.drawable.dish_ana_mikrodalga_pratik_patates_kumpir
+    "ana_vegan_humus_nohut_salata" -> R.drawable.dish_ana_vegan_humus_nohut_salata
+    "ana_asya_izgara_somon_yasemin" -> R.drawable.dish_ana_asya_izgara_somon_yasemin
+    "ana_acili_patlican_kofte_guvec" -> R.drawable.dish_ana_acili_patlican_kofte_guvec
+    else -> R.drawable.dish_kah_menemen_lor
+}
 
-            KitchenEquipment.IZGARA -> {
-                // Döküm ızgara tava + sap
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.16f, h * 0.24f),
-                    size = Size(w * 0.56f, h * 0.52f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.16f, h * 0.24f),
-                    size = Size(w * 0.56f, h * 0.52f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f),
-                    style = stroke
-                )
-                // Sap
-                drawLine(strokeColor, Offset(w * 0.72f, h * 0.50f), Offset(w * 0.90f, h * 0.50f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
-                // Izgara şeritleri
-                listOf(0.33f, 0.44f, 0.55f).forEach { x ->
-                    drawLine(accent, Offset(w * x, h * 0.33f), Offset(w * x, h * 0.67f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
-                }
-            }
+fun cuisineVibeGallery(vibe: CuisineVibe): List<Int> = when (vibe) {
+    CuisineVibe.ASYA -> listOf(
+        R.drawable.dish_ana_asya_teriyaki_tavuk_pilav,
+        R.drawable.dish_ana_vegan_asya_tofu_noodle,
+        R.drawable.dish_ana_asya_izgara_somon_yasemin,
+        R.drawable.dish_ana_asya_kirmizi_kori_nohut
+    )
+    CuisineVibe.MEKSIKA -> listOf(
+        R.drawable.dish_ana_meksika_tavuk_fajita_lavas,
+        R.drawable.dish_ana_meksika_acili_kiymali_taco,
+        R.drawable.dish_ana_vegan_meksika_burrito_kasesi
+    )
+    CuisineVibe.ACILI -> listOf(
+        R.drawable.dish_ana_acili_tantuni_durum,
+        R.drawable.dish_ana_acili_patlican_kofte_guvec,
+        R.drawable.dish_ana_meksika_acili_kiymali_taco
+    )
+    CuisineVibe.LATIN -> listOf(
+        R.drawable.dish_ana_latin_chimichurri_biftek_kase,
+        R.drawable.dish_ana_latin_tavuklu_kinoa_taco,
+        R.drawable.dish_ana_ton_balikli_meksika_salatasi
+    )
+    CuisineVibe.AILEYE_UYGUN -> listOf(
+        R.drawable.dish_ana_firin_izmir_kofte_patates,
+        R.drawable.dish_ana_salcali_tavuklu_makarna,
+        R.drawable.dish_ana_anadolu_kuru_fasulye_pilav
+    )
+    CuisineVibe.AKDENIZ_ZEYTINYAGLI -> listOf(
+        R.drawable.dish_ana_firin_somon_sebze_patates,
+        R.drawable.dish_ana_firin_mucver_yogurt,
+        R.drawable.dish_ana_soguk_pesto_makarna_salatasi
+    )
+    CuisineVibe.HIZLI_PRATIK -> listOf(
+        R.drawable.dish_ana_airfryer_baharatli_tavuk_patates,
+        R.drawable.dish_kah_avokado_tost_yumurta,
+        R.drawable.dish_ana_ekmek_arasi_tost_tavuk_pesto
+    )
+    CuisineVibe.ANADOLU_KLASIK -> listOf(
+        R.drawable.dish_kah_menemen_lor,
+        R.drawable.dish_ana_anadolu_yogurtlu_bulgur_koftesi,
+        R.drawable.dish_ana_duduklu_etli_nohut_pilav
+    )
+    CuisineVibe.FIT_HAFIF -> listOf(
+        R.drawable.dish_ana_tavuk_sezar_soguk_salata,
+        R.drawable.dish_kah_yulaf_tahini_kase,
+        R.drawable.dish_ana_vegan_karnabahar_nohut_firin
+    )
+    CuisineVibe.SOKAK_LEZZETLERI -> listOf(
+        R.drawable.dish_ana_mikrodalga_pratik_patates_kumpir,
+        R.drawable.dish_ana_acili_tantuni_durum,
+        R.drawable.dish_ana_ekmek_arasi_tost_tavuk_pesto
+    )
+}
 
-            KitchenEquipment.RONDO -> {
-                // Blender haznesi + taban
-                val jar = Path().apply {
-                    moveTo(w * 0.30f, h * 0.20f)
-                    lineTo(w * 0.70f, h * 0.20f)
-                    lineTo(w * 0.63f, h * 0.60f)
-                    lineTo(w * 0.37f, h * 0.60f)
-                    close()
-                }
-                drawPath(jar, color = fillSoft)
-                drawPath(jar, color = strokeColor, style = stroke)
-                // Kapak
-                drawLine(accent, Offset(w * 0.28f, h * 0.20f), Offset(w * 0.72f, h * 0.20f), strokeWidth = w * 0.06f, cap = StrokeCap.Round)
-                // Bıçak simgesi
-                drawLine(accent, Offset(w * 0.41f, h * 0.50f), Offset(w * 0.59f, h * 0.44f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
-                drawLine(accent, Offset(w * 0.41f, h * 0.44f), Offset(w * 0.59f, h * 0.50f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
-                // Gövde tabanı
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(w * 0.31f, h * 0.60f),
-                    size = Size(w * 0.38f, h * 0.22f),
-                    cornerRadius = CornerRadius(w * 0.07f, w * 0.07f)
-                )
-            }
+@Composable
+fun DishArtwork(
+    recipeId: String,
+    title: String,
+    modifier: Modifier = Modifier,
+    size: Dp = 80.dp,
+    cornerRadius: Dp = 14.dp
+) {
+    val palette = LocalSofraPalette.current
+    val shape = RoundedCornerShape(cornerRadius)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(palette.surfaceWell)
+            .border(1.dp, palette.borderSubtle, shape)
+    ) {
+        Image(
+            painter = painterResource(id = recipePhotoRes(recipeId)),
+            contentDescription = title,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+    }
+}
 
-            KitchenEquipment.MIKRODALGA -> {
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.12f, h * 0.25f),
-                    size = Size(w * 0.76f, h * 0.50f),
-                    cornerRadius = CornerRadius(w * 0.09f, w * 0.09f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.12f, h * 0.25f),
-                    size = Size(w * 0.76f, h * 0.50f),
-                    cornerRadius = CornerRadius(w * 0.09f, w * 0.09f),
-                    style = stroke
-                )
-                drawRoundRect(
-                    color = Color.White,
-                    topLeft = Offset(w * 0.19f, h * 0.34f),
-                    size = Size(w * 0.44f, h * 0.32f),
-                    cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.19f, h * 0.34f),
-                    size = Size(w * 0.44f, h * 0.32f),
-                    cornerRadius = CornerRadius(w * 0.05f, w * 0.05f),
-                    style = Stroke(width = w * 0.032f)
-                )
-                // Dalga çizgisi
-                drawLine(accent, Offset(w * 0.27f, h * 0.50f), Offset(w * 0.55f, h * 0.50f), strokeWidth = w * 0.045f, cap = StrokeCap.Round)
-                drawCircle(accent, radius = w * 0.045f, center = Offset(w * 0.75f, h * 0.43f))
-                drawCircle(strokeColor, radius = w * 0.035f, center = Offset(w * 0.75f, h * 0.58f))
-            }
-
-            KitchenEquipment.AIRFRYER -> {
-                // Modern yuvarlak gövde + sepet kulpu
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.22f, h * 0.15f),
-                    size = Size(w * 0.56f, h * 0.70f),
-                    cornerRadius = CornerRadius(w * 0.20f, w * 0.20f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.22f, h * 0.15f),
-                    size = Size(w * 0.56f, h * 0.70f),
-                    cornerRadius = CornerRadius(w * 0.20f, w * 0.20f),
-                    style = stroke
-                )
-                // Sepet çizgisi ve kulp
-                drawLine(strokeColor, Offset(w * 0.24f, h * 0.52f), Offset(w * 0.76f, h * 0.52f), strokeWidth = w * 0.04f)
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(w * 0.43f, h * 0.60f),
-                    size = Size(w * 0.14f, h * 0.16f),
-                    cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
-                )
-                // Üst sıcak hava halkası
-                drawCircle(accent, radius = w * 0.09f, center = Offset(w * 0.50f, h * 0.34f), style = Stroke(width = w * 0.04f))
-            }
-
-            KitchenEquipment.TOST_MAKINESI -> {
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.16f, h * 0.28f),
-                    size = Size(w * 0.68f, h * 0.44f),
-                    cornerRadius = CornerRadius(w * 0.09f, w * 0.09f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.16f, h * 0.28f),
-                    size = Size(w * 0.68f, h * 0.44f),
-                    cornerRadius = CornerRadius(w * 0.09f, w * 0.09f),
-                    style = stroke
-                )
-                drawLine(accent, Offset(w * 0.14f, h * 0.50f), Offset(w * 0.86f, h * 0.50f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
-                drawLine(strokeColor, Offset(w * 0.36f, h * 0.72f), Offset(w * 0.64f, h * 0.82f), strokeWidth = w * 0.05f, cap = StrokeCap.Round)
-            }
-
-            KitchenEquipment.DUDUKLU -> {
-                // Tencere gövde
-                drawRoundRect(
-                    color = fillSoft,
-                    topLeft = Offset(w * 0.22f, h * 0.36f),
-                    size = Size(w * 0.56f, h * 0.44f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f)
-                )
-                drawRoundRect(
-                    color = strokeColor,
-                    topLeft = Offset(w * 0.22f, h * 0.36f),
-                    size = Size(w * 0.56f, h * 0.44f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f),
-                    style = stroke
-                )
-                // Kapak & Düdük valf
-                drawLine(strokeColor, Offset(w * 0.16f, h * 0.36f), Offset(w * 0.84f, h * 0.36f), strokeWidth = w * 0.055f, cap = StrokeCap.Round)
-                drawRoundRect(
-                    color = accent,
-                    topLeft = Offset(w * 0.44f, h * 0.20f),
-                    size = Size(w * 0.12f, h * 0.15f),
-                    cornerRadius = CornerRadius(w * 0.04f, w * 0.04f)
-                )
-                // Buhar çizgisi
-                drawLine(accent, Offset(w * 0.50f, h * 0.10f), Offset(w * 0.50f, h * 0.16f), strokeWidth = w * 0.04f, cap = StrokeCap.Round)
-            }
+@DrawableRes
+fun ingredientPhotoRes(name: String, category: ShoppingCategory): Int {
+    val n = name.lowercase()
+    return when {
+        "yumurta" in n -> R.drawable.ing_egg
+        "mozzarella" in n || "hellim" in n -> R.drawable.ing_mozzarella
+        "peynir" in n || "lor" in n || "kaşar" in n || "labne" in n || "cheddar" in n -> R.drawable.ing_cheese
+        "yoğurt" in n -> R.drawable.ing_yogurt
+        "süt" in n || "kefir" in n -> R.drawable.ing_milk
+        "tereyağ" in n -> R.drawable.ing_butter
+        "salça" in n -> R.drawable.ing_tomato_paste
+        "domates" in n -> R.drawable.ing_tomato
+        "biber" in n -> R.drawable.ing_pepper
+        "patlıcan" in n -> R.drawable.ing_eggplant
+        "kabak" in n || "salatalık" in n -> R.drawable.ing_zucchini
+        "sarımsak" in n && "soğan" !in n -> R.drawable.ing_garlic
+        "soğan" in n -> R.drawable.ing_onion
+        "patates" in n -> R.drawable.ing_potato
+        "brokoli" in n -> R.drawable.ing_broccoli
+        "karnabahar" in n -> R.drawable.ing_cauliflower
+        "ıspanak" in n -> R.drawable.ing_spinach
+        "mantar" in n -> R.drawable.ing_mushroom
+        "avokado" in n -> R.drawable.ing_avocado
+        "limon" in n -> R.drawable.ing_lemon
+        "muz" in n -> R.drawable.ing_banana
+        "zeytin" in n && "zeytinyağ" !in n -> R.drawable.ing_olives
+        "marul" in n || "roka" in n || "maydanoz" in n || "dereotu" in n || "yeşil" in n || "kişniş" in n -> R.drawable.ing_greens
+        "zeytinyağ" in n || "ayçiçek" in n -> R.drawable.ing_olive_oil
+        "ekmek" in n || "simit" in n || "lavaş" in n || "tortilla" in n || "panini" in n || "kruton" in n || "un" in n -> R.drawable.ing_bread
+        "bulgur" in n || "kinoa" in n || "irmik" in n -> R.drawable.ing_bulgur
+        "makarna" in n || "spagetti" in n || "penne" in n || "noodle" in n || "fettuccine" in n -> R.drawable.ing_pasta
+        "yulaf" in n || "granola" in n || "chia" in n -> R.drawable.ing_oats
+        "pirinç" in n -> R.drawable.ing_rice
+        "nohut" in n -> R.drawable.ing_chickpea
+        "mercimek" in n -> R.drawable.ing_lentil
+        "fasulye" in n -> R.drawable.ing_beans
+        "mısır" in n -> R.drawable.ing_corn
+        "tavuk" in n || "hindi" in n -> R.drawable.ing_chicken
+        "kıyma" in n || "dana" in n || "biftek" in n || "antrikot" in n -> R.drawable.ing_beef
+        "somon" in n -> R.drawable.ing_salmon
+        "ton balığ" in n || "balık" in n -> R.drawable.ing_tuna
+        "tofu" in n -> R.drawable.ing_tofu
+        "susam" in n || "tahin" in n -> R.drawable.ing_sesame
+        "fıstık" in n -> R.drawable.ing_peanut_butter
+        "ceviz" in n -> R.drawable.ing_walnut
+        "fındık" in n || "badem" in n || "hurma" in n -> R.drawable.ing_nuts
+        "bal" in n || "pekmez" in n -> R.drawable.ing_honey
+        "çikolata" in n || "kakao" in n -> R.drawable.ing_chocolate
+        "soya" in n || "pesto" in n || "hardal" in n || "kimyon" in n || "kekik" in n || "tuz" in n || "köri" in n || "tarçın" in n || "zerdeçal" in n || "isot" in n -> R.drawable.ing_spices
+        else -> when (category) {
+            ShoppingCategory.SUT_URUNLERI -> R.drawable.ing_milk
+            ShoppingCategory.EKMEK_UNLU -> R.drawable.ing_bread
+            ShoppingCategory.TATLILAR_ATISTIRMALIK -> R.drawable.ing_honey
+            ShoppingCategory.SEBZE_MEYVE -> R.drawable.ing_greens
+            ShoppingCategory.ET_PROTEIN -> R.drawable.ing_chicken
+            ShoppingCategory.BAKLIYAT_MAKARNA -> R.drawable.ing_chickpea
+            ShoppingCategory.BAHARAT_SOS -> R.drawable.ing_spices
         }
     }
 }
 
 @Composable
-fun DishArtwork(
-    style: DishVisualStyle,
-    primaryHex: Long,
-    accentHex: Long,
+fun IngredientThumbnail(
+    name: String,
+    category: ShoppingCategory,
     modifier: Modifier = Modifier,
-    size: Dp = 76.dp
+    size: Dp = 44.dp
 ) {
-    val primary = Color(primaryHex)
-    val accent = Color(accentHex)
-    val plateBg = Color(0xFFFFF8EE)
-    val plateRim = Color(0xFFE7DDD0)
-
-    Canvas(modifier = modifier.size(size)) {
-        val w = this.size.width
-        val h = this.size.height
-        val center = Offset(w * 0.5f, h * 0.5f)
-
-        // Dış tabak
-        drawCircle(color = plateBg, radius = w * 0.46f, center = center)
-        drawCircle(color = plateRim, radius = w * 0.46f, center = center, style = Stroke(width = w * 0.03f))
-        drawCircle(color = Color.White, radius = w * 0.37f, center = center)
-
-        when (style) {
-            DishVisualStyle.BOWL_PROTEIN -> {
-                drawArc(
-                    color = primary.copy(alpha = 0.85f),
-                    startAngle = 140f,
-                    sweepAngle = 180f,
-                    useCenter = true,
-                    topLeft = Offset(w * 0.18f, h * 0.18f),
-                    size = Size(w * 0.64f, h * 0.64f)
-                )
-                drawCircle(color = accent, radius = w * 0.12f, center = Offset(w * 0.62f, h * 0.44f))
-                drawCircle(color = Color(0xFFF6D58E), radius = w * 0.10f, center = Offset(w * 0.56f, h * 0.62f))
-            }
-
-            DishVisualStyle.PASTA_SAUCE -> {
-                // Makarna sarmalı + salça sosu
-                drawCircle(color = Color(0xFFF3C677), radius = w * 0.28f, center = center)
-                drawCircle(color = Color(0xFFD99B26), radius = w * 0.21f, center = center, style = Stroke(width = w * 0.04f))
-                drawCircle(color = primary, radius = w * 0.15f, center = Offset(w * 0.48f, h * 0.48f))
-                drawCircle(color = accent, radius = w * 0.055f, center = Offset(w * 0.58f, h * 0.39f))
-            }
-
-            DishVisualStyle.STIR_FRY_WOK -> {
-                drawCircle(color = Color(0xFFF7E5C8), radius = w * 0.29f, center = center)
-                drawRoundRect(
-                    color = primary,
-                    topLeft = Offset(w * 0.30f, h * 0.34f),
-                    size = Size(w * 0.18f, h * 0.13f),
-                    cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
-                )
-                drawRoundRect(
-                    color = primary.copy(alpha = 0.85f),
-                    topLeft = Offset(w * 0.52f, h * 0.48f),
-                    size = Size(w * 0.18f, h * 0.13f),
-                    cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
-                )
-                drawCircle(color = accent, radius = w * 0.07f, center = Offset(w * 0.62f, h * 0.36f))
-                drawCircle(color = Color(0xFF1C1917), radius = w * 0.02f, center = Offset(w * 0.46f, h * 0.60f))
-            }
-
-            DishVisualStyle.BREAKFAST_PLATE -> {
-                // Peynir, zeytin, domates & yeşillik
-                drawRoundRect(
-                    color = Color(0xFFFDF3D7),
-                    topLeft = Offset(w * 0.26f, h * 0.32f),
-                    size = Size(w * 0.24f, h * 0.20f),
-                    cornerRadius = CornerRadius(w * 0.04f, w * 0.04f)
-                )
-                drawCircle(color = primary, radius = w * 0.10f, center = Offset(w * 0.64f, h * 0.44f))
-                drawCircle(color = accent, radius = w * 0.08f, center = Offset(w * 0.46f, h * 0.64f))
-                drawCircle(color = Color(0xFF2D2A26), radius = w * 0.045f, center = Offset(w * 0.65f, h * 0.63f))
-            }
-
-            DishVisualStyle.OMELET_PAN -> {
-                drawCircle(color = Color(0xFF2C2926), radius = w * 0.37f, center = center)
-                drawCircle(color = primary.copy(alpha = 0.85f), radius = w * 0.30f, center = center)
-                drawCircle(color = accent, radius = w * 0.11f, center = Offset(w * 0.44f, h * 0.46f))
-                drawCircle(color = Color.White, radius = w * 0.09f, center = Offset(w * 0.60f, h * 0.56f))
-            }
-
-            DishVisualStyle.SOUP_STEW -> {
-                drawCircle(color = Color(0xFFEAE0D5), radius = w * 0.35f, center = center)
-                drawCircle(color = primary, radius = w * 0.28f, center = center)
-                drawCircle(color = accent, radius = w * 0.06f, center = Offset(w * 0.44f, h * 0.45f))
-                drawCircle(color = Color(0xFFFFF8E7), radius = w * 0.05f, center = Offset(w * 0.58f, h * 0.53f))
-            }
-
-            DishVisualStyle.GRILL_AIRFRYER -> {
-                drawRoundRect(
-                    color = primary,
-                    topLeft = Offset(w * 0.26f, h * 0.30f),
-                    size = Size(w * 0.48f, h * 0.24f),
-                    cornerRadius = CornerRadius(w * 0.10f, w * 0.10f)
-                )
-                // Izgara çizgileri
-                drawLine(Color(0xFF5A250B), Offset(w * 0.36f, h * 0.32f), Offset(w * 0.36f, h * 0.52f), strokeWidth = w * 0.025f)
-                drawLine(Color(0xFF5A250B), Offset(w * 0.50f, h * 0.32f), Offset(w * 0.50f, h * 0.52f), strokeWidth = w * 0.025f)
-                drawLine(Color(0xFF5A250B), Offset(w * 0.64f, h * 0.32f), Offset(w * 0.64f, h * 0.52f), strokeWidth = w * 0.025f)
-                // Yan garnitür
-                drawCircle(color = accent, radius = w * 0.09f, center = Offset(w * 0.39f, h * 0.66f))
-                drawCircle(color = Color(0xFFF3C677), radius = w * 0.08f, center = Offset(w * 0.60f, h * 0.66f))
-            }
-
-            DishVisualStyle.WRAP_TACOS -> {
-                drawRoundRect(
-                    color = Color(0xFFE6C280),
-                    topLeft = Offset(w * 0.22f, h * 0.34f),
-                    size = Size(w * 0.56f, h * 0.32f),
-                    cornerRadius = CornerRadius(w * 0.14f, w * 0.14f)
-                )
-                drawCircle(color = primary, radius = w * 0.11f, center = Offset(w * 0.34f, h * 0.46f))
-                drawCircle(color = accent, radius = w * 0.09f, center = Offset(w * 0.64f, h * 0.52f))
-            }
-
-            DishVisualStyle.SALAD_FRESH -> {
-                drawCircle(color = Color(0xFF9ED5A8), radius = w * 0.30f, center = center)
-                drawCircle(color = primary, radius = w * 0.11f, center = Offset(w * 0.42f, h * 0.42f))
-                drawCircle(color = accent, radius = w * 0.09f, center = Offset(w * 0.60f, h * 0.56f))
-                drawCircle(color = Color(0xFFFFF8E7), radius = w * 0.07f, center = Offset(w * 0.58f, h * 0.38f))
-            }
-
-            DishVisualStyle.DESSERT_SNACK -> {
-                drawCircle(color = accent.copy(alpha = 0.85f), radius = w * 0.28f, center = center)
-                drawCircle(color = primary, radius = w * 0.18f, center = center)
-                drawCircle(color = Color(0xFFFFFBF5), radius = w * 0.06f, center = Offset(w * 0.45f, h * 0.44f))
-            }
-        }
+    val palette = LocalSofraPalette.current
+    val shape = RoundedCornerShape(10.dp)
+    Box(
+        modifier = modifier
+            .size(size)
+            .clip(shape)
+            .background(palette.canvas)
+            .border(1.dp, palette.borderSubtle, shape)
+            .padding(2.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Image(
+            painter = painterResource(id = ingredientPhotoRes(name, category)),
+            contentDescription = name,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(8.dp))
+        )
     }
 }

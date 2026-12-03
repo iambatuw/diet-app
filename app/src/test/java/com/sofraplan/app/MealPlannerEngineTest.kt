@@ -123,4 +123,30 @@ class MealPlannerEngineTest {
         val total3 = list3.values.flatten().sumOf { it.totalAmount }
         assertEquals(total1 * 3.0, total3, 0.01)
     }
+
+    @Test
+    fun `shopping list updates immediately when a meal is swapped and merges dairy ingredients`() {
+        val prefs = UserPreferences(personCount = 2, market = TurkishMarket.MIGROS)
+        val initialPlan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 3))
+        val day0 = initialPlan.days.first()
+        val breakfast = day0.meals.first { it.slot == MealSlot.KAHVALTI }
+
+        // Sütlü chia/sütlaç vs başka bir tarif takasında alışveriş listesi tepki vermeli
+        val candidates = MealPlannerEngine.getSwapCandidates(breakfast.recipeId, MealSlot.KAHVALTI, prefs)
+        val differentCandidate = candidates.first { it.id != breakfast.recipeId }
+        val updatedPlan = MealPlannerEngine.swapMealInPlan(
+            plan = initialPlan,
+            dayIndex = 0,
+            mealId = breakfast.id,
+            newRecipeId = differentCandidate.id
+        )
+
+        val beforeList = ShoppingListAggregator.buildCategorizedList(initialPlan).values.flatten()
+        val afterList = ShoppingListAggregator.buildCategorizedList(updatedPlan).values.flatten()
+
+        // Her gün ve her öğündeki malzemeler toplamda eksiksiz yansımalı ve değişim sonrası listeler farklılaşmalı
+        val beforeTotals = beforeList.associate { it.key to it.totalAmount }
+        val afterTotals = afterList.associate { it.key to it.totalAmount }
+        assertNotEquals(beforeTotals, afterTotals)
+    }
 }

@@ -15,6 +15,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.ShoppingBag
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +38,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sofraplan.app.data.model.Recipe
+import com.sofraplan.app.data.planner.ShoppingListAggregator
 import com.sofraplan.app.ui.SofraViewModel
 import com.sofraplan.app.ui.motion.LocalMotionConfig
 import com.sofraplan.app.ui.motion.rememberBatteryAwareMotionConfig
@@ -176,6 +179,9 @@ private fun SofraRootScreen(
 
         else -> {
             val plan = uiState.currentPlan
+            val remainingShoppingCount = remember(plan) {
+                ShoppingListAggregator.buildCategorizedList(plan).values.flatten().count { !it.isChecked }
+            }
             BackHandler(enabled = selectedTab != MainTab.PLAN) {
                 selectedTab = MainTab.PLAN
             }
@@ -196,7 +202,24 @@ private fun SofraRootScreen(
                                 NavigationBarItem(
                                     selected = selectedTab == tab,
                                     onClick = { selectedTab = tab },
-                                    icon = { Icon(icon, contentDescription = tab.label) },
+                                    icon = {
+                                        if (tab == MainTab.SHOPPING && remainingShoppingCount > 0) {
+                                            BadgedBox(
+                                                badge = {
+                                                    Badge(
+                                                        containerColor = palette.primary,
+                                                        contentColor = Color.White
+                                                    ) {
+                                                        Text(remainingShoppingCount.toString())
+                                                    }
+                                                }
+                                            ) {
+                                                Icon(icon, contentDescription = tab.label)
+                                            }
+                                        } else {
+                                            Icon(icon, contentDescription = tab.label)
+                                        }
+                                    },
                                     label = { Text(tab.label) },
                                     colors = NavigationBarItemDefaults.colors(
                                         selectedIconColor = palette.primary,
@@ -245,7 +268,6 @@ private fun SofraRootScreen(
                         MainTab.PROFILE -> ProfileSettingsScreen(
                             account = uiState.activeAccount,
                             preferences = uiState.preferences,
-                            onToggleBatteryFriendly = viewModel::toggleBatteryFriendlyMode,
                             onUpdateGeminiKey = viewModel::updateGeminiApiKey,
                             onEditPreferences = {
                                 detailRoute = null

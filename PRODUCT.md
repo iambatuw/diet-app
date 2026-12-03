@@ -18,18 +18,18 @@ android
 ## Core User Flows
 1. **Kimlik Doğrulama (`AuthScreen`):** E-posta + şifre ile kayıt ve giriş (salted SHA-256 + DataStore) veya tek dokunuşla "Misafir Olarak Devam Et".
 2. **10 Adımlı Kurulum Sihirbazı (`OnboardingWizardScreen`, `CuisineSwipeScreen`, `AiPreparingScreen`):**
-   - Market seçimi, kişi sayısı & çocuk dostu seçenek, haftalık `₺` bütçe kaydırıcısı (`EditorialSlider`).
-   - Öğün slotları (Kahvaltı, Sabah Ara, Öğle, İkindi Ara, Akşam) ve her biri için Sıcak / Soğuk / Karışık tercihi.
+   - Resmî market logolu market seçimi, kişi sayısı & çocuk dostu seçenek, haftalık `₺` bütçe kaydırıcısı (`EditorialSlider`).
+   - Öğün slotları (Kahvaltı, Sabah Ara, Öğle, İkindi Ara, Akşam) ve kayar göstergeli Sıcak / Soğuk / Karışık tercihi.
    - Günlük kalori hedefi ve minimum g protein alt limiti + **1 gün için öğün başına hedef kalori/protein dağılımı**.
-   - Beslenme modeli + öğle/akşam karbonhidrat tabanları, hariç tutulan içerikler ve özel alerjen ekleme.
-   - Sağa/Sola/Yukarı kaydırmalı mutfak konsepti destesi (Geri Al / Özet / Tekrar Kaydır).
-   - Özel vektörel çizimli mutfak ekipmanı seçimi.
-   - Pil dostu animasyonlu yapay zeka hazırlık aşaması ve 7 günlük özgün hafta üretimi.
+   - Beslenme modeli + öğle/akşam karbonhidrat tabanları, ikonlu hariç tutulan içerik kartları ve malzeme görselli/aramalı alerjen seçici.
+   - Gerçek yemek görselli mutfak konsepti kaydırma destesi (Geri Al / Özet / Tekrar Kaydır ve oran çubuğu).
+   - Gerçek stüdyo görselli mutfak ekipmanı seçimi (`Ocak`, `Fırın`, `Izgara`, `Rondo`, `Mikrodalga`, `Airfryer`, `Tost`, `Düdüklü`).
+   - Animasyonlu tik işaretli uygulama içi haftalık menü hazırlama ekranı (`AiPreparingScreen`).
 3. **Ana Ekranlar (`WeeklyPlanScreen`, `RecipeDetailScreen`, `ShoppingListScreen`, `ProfileSettingsScreen`):**
-   - Gerçek tarihli 7 günlük plan, günlük özet bandı (`EditorialRuledBand`), **günde 1 defa yemek değiştirme hakkı**.
-   - Kişi sayısına göre ölçeklenen malzeme ve yapılış adımları ekranı (`RecipeDetailScreen`).
-   - Animasyonlu, daraltılabilir, evde bulunabilen malzemeleri filtreleyen kategorili alışveriş listesi (`ShoppingListScreen`).
-   - Pil optimizasyonu (`BatteryAwareMotionConfig`), tercih düzenleme, yeni hafta oluşturma ve isteğe bağlı Gemini API anahtarı (`ProfileSettingsScreen`).
+   - Gerçek tarihli 7 günlük plan, her tarif için özgün yemek fotoğrafı, **günde 1 defa gerçek yemek görselli alternatif seçme hakkı**.
+   - Kişi sayısına göre ölçeklenen malzeme görselleri (`IngredientThumbnail`), işaretlenebilir malzemeler ve etkileşimli adım adım pişirme rehberi (`RecipeDetailScreen`).
+   - Öğün değişikliklerine göre otomatik güncellenen, malzeme görselli ve animasyonlu kategorili alışveriş listesi (`ShoppingListScreen`).
+   - Hesap, tercih düzenleme, yeni hafta oluşturma ve isteğe bağlı gelişmiş planlama ayarları (`ProfileSettingsScreen`).
 
 ## Technical & Accessibility Constraints
 - 48x48dp minimum dokunma hedefi, `sp` biriminde ölçeklenen tipografi ve `font_scale = 1.3` kırpılmasız düzen uyumu.

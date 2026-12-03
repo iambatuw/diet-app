@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
@@ -23,10 +24,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,11 +36,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.ui.components.EditorialRuledBand
-import com.sofraplan.app.ui.components.MetricPill
 import com.sofraplan.app.ui.components.SofraBrandMark
+import com.sofraplan.app.ui.motion.AnimatedStrokeCheck
 import com.sofraplan.app.ui.motion.LocalMotionConfig
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
@@ -55,14 +54,13 @@ fun AiPreparingScreen(
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
 
-    // Pil tasarrufu veya arka plan durumunda sonsuz döngü tamamen durur
     val angle = if (motion.allowAmbientLoops) {
         val infiniteTransition = rememberInfiniteTransition(label = "PrepOrbit")
         val animatedAngle by infiniteTransition.animateFloat(
             initialValue = 0f,
             targetValue = 360f,
             animationSpec = infiniteRepeatable(
-                animation = tween(durationMillis = 2800, easing = LinearEasing),
+                animation = tween(durationMillis = 2400, easing = LinearEasing),
                 repeatMode = RepeatMode.Restart
             ),
             label = "OrbitAngle"
@@ -72,13 +70,19 @@ fun AiPreparingScreen(
         45f
     }
 
+    val animatedProgress by animateFloatAsState(
+        targetValue = (stage.coerceIn(0, 5) / 5f),
+        animationSpec = motion.softTween(420),
+        label = "PrepLinearProgress"
+    )
+
     val enabledMealsCount = preferences.mealSlots.count { it.enabled }
     val stepsList = listOf(
-        "Hedef & Protein Alt Limiti" to "${preferences.dailyCalorieTarget} kcal, en az ${preferences.dailyProteinMinGrams} g protein",
-        "Öğün & Sıcak/Soğuk Dengesi" to "$enabledMealsCount öğün, ${preferences.personCount} kişilik porsiyonlama",
-        "Market & Haftalık Bütçe" to "${preferences.market.displayName}, ${preferences.weeklyBudgetTl} ₺ bütçe sınırı",
-        "Mutfak Ekipmanları & Alerjenler" to "${preferences.kitchenEquipment.size} ekipman, ${preferences.excludedTags.size + preferences.dislikedOrAllergies.size} filtre",
-        "Hafta #${preferences.weekCounter + 1} Özgün Menü" to "Önceki haftadan farklı tariflerle plan tamamlanıyor"
+        "Kalori ve Protein Hedefi" to "${preferences.dailyCalorieTarget} kcal, en az ${preferences.dailyProteinMinGrams} g",
+        "Öğün Dengesi" to "$enabledMealsCount öğün, ${preferences.personCount} kişilik",
+        "Market ve Bütçe" to "${preferences.market.displayName}, ${formatTl(preferences.weeklyBudgetTl)} ₺",
+        "Ekipman ve Filtreler" to "${preferences.kitchenEquipment.size} ekipman, ${preferences.excludedTags.size + preferences.dislikedOrAllergies.size} kısıt",
+        "Hafta #${preferences.weekCounter + 1} Menüsü" to "Haftalık tarifler ve alışveriş listesi"
     )
 
     Column(
@@ -103,14 +107,14 @@ fun AiPreparingScreen(
                 drawArc(
                     color = palette.primary,
                     startAngle = angle,
-                    sweepAngle = 110f,
+                    sweepAngle = 120f,
                     useCenter = false,
                     style = Stroke(width = 10f, cap = StrokeCap.Round)
                 )
                 drawArc(
                     color = palette.sage,
                     startAngle = angle + 180f,
-                    sweepAngle = 70f,
+                    sweepAngle = 80f,
                     useCenter = false,
                     style = Stroke(width = 8f, cap = StrokeCap.Round)
                 )
@@ -126,35 +130,29 @@ fun AiPreparingScreen(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
         Text(
-            text = "Yapay Zeka Haftanı Hazırlıyor",
+            text = "SofraPlan Haftanı Hazırlıyor",
             style = MaterialTheme.typography.headlineMedium,
-            color = palette.inkPrimary
+            color = palette.inkPrimary,
+            textAlign = TextAlign.Center
         )
         Spacer(modifier = Modifier.height(6.dp))
         Text(
-            text = "Her hafta farklı tariflerle bütçene ve protein hedefine göre dengeleniyor.",
+            text = "Sana özel haftalık menün uygulama tarafından hazırlanıyor.",
             style = MaterialTheme.typography.bodyMedium,
-            color = palette.inkSecondary
+            color = palette.inkSecondary,
+            textAlign = TextAlign.Center
         )
 
-        if (motion.reduceMotion) {
-            Spacer(modifier = Modifier.height(10.dp))
-            MetricPill(
-                label = "Pil Dostu Animasyon Aktif",
-                containerColor = palette.sageSoft,
-                contentColor = palette.sage
-            )
-        }
-
-        Spacer(modifier = Modifier.height(20.dp))
+        Spacer(modifier = Modifier.height(22.dp))
 
         LinearProgressIndicator(
-            progress = { (stage.coerceIn(0, 5) / 5f) },
+            progress = { animatedProgress },
             color = palette.primary,
             trackColor = palette.borderSubtle,
+            drawStopIndicator = {},
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
@@ -175,12 +173,12 @@ fun AiPreparingScreen(
                 val active = stage == idx
                 val rowBg by animateColorAsState(
                     targetValue = when {
-                        done -> palette.sageSoft.copy(alpha = 0.45f)
+                        done -> palette.sageSoft.copy(alpha = 0.48f)
                         active -> palette.primarySoft.copy(alpha = 0.65f)
                         else -> Color.Transparent
                     },
                     animationSpec = motion.softTween(),
-                    label = "PrepItemBg"
+                    label = "PrepItemBg$idx"
                 )
                 Row(
                     modifier = Modifier
@@ -190,27 +188,20 @@ fun AiPreparingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(
-                                when {
-                                    done -> palette.sage
-                                    active -> palette.primary
-                                    else -> palette.surfaceWell
-                                }
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        if (done) {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        } else {
+                    if (done) {
+                        AnimatedStrokeCheck(
+                            checked = true,
+                            size = 28.dp,
+                            checkedContainerColor = palette.sage
+                        )
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .size(28.dp)
+                                .clip(CircleShape)
+                                .background(if (active) palette.primary else palette.surfaceWell),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
                                 text = "${idx + 1}",
                                 style = MaterialTheme.typography.labelSmall.monoFigure(),
@@ -218,10 +209,11 @@ fun AiPreparingScreen(
                             )
                         }
                     }
+
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = label,
-                            style = MaterialTheme.typography.titleSmall,
+                            style = MaterialTheme.typography.titleMedium,
                             color = palette.inkPrimary
                         )
                         Text(

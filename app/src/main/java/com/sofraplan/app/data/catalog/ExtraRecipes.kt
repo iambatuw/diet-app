@@ -51,11 +51,14 @@ internal object ExtraRecipes {
                 ing("Tam Buğday Simit", 100.0, "g", "1 adet orta boy", ShoppingCategory.EKMEK_UNLU, 15.0),
                 ing("Yumurta", 2.0, "adet", "2 adet kayısı kıvam", ShoppingCategory.ET_PROTEIN, 12.0),
                 ing("Labne Peyniri", 50.0, "g", "2 yemek kaşığı", ShoppingCategory.SUT_URUNLERI, 14.0),
-                ing("Salatalık & Domates", 100.0, "g", "1 küçük domates + 1 salatalık", ShoppingCategory.SEBZE_MEYVE, 7.0)
+                ing("Domates", 80.0, "g", "1 küçük domates", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Salatalık", 70.0, "g", "1 küçük salatalık", ShoppingCategory.SEBZE_MEYVE, 3.0)
             ),
             steps = listOf(
-                "Yumurtaları kaynar suda 6 dakika haşlayıp soyun.",
-                "Simidi ikiye bölüp hafifçe ısıtın, labne sürüp dilimlenmiş yumurta ve yeşilliklerle servis edin."
+                "Küçük bir tencerede suyu kaynatın, oda sıcaklığındaki yumurtaları kaşıkla bırakıp kayısı kıvamı için tam 6 dakika haşlayın ve soğuk suya alın.",
+                "Simidi enlemesine ortadan ikiye bölün; ısıtılmış tava veya tost makinesinde iç yüzeyini 2 dakika hafifçe çıtırlaştırın.",
+                "Sıcak simit dilimlerinin tabanına labne peynirini sürün, üzerine çörek otu veya taze nane serpin.",
+                "Kabuğunu soyduğunuz yumurtaları halka doğrayıp domates ve salatalık dilimleriyle tabağa dizerek sıcak servis edin."
             )
         ),
         Recipe(
@@ -82,11 +85,14 @@ internal object ExtraRecipes {
             ingredients = listOf(
                 ing("Badem veya Yulaf Sütü", 200.0, "ml", "1 su bardağı", ShoppingCategory.SUT_URUNLERI, 16.0),
                 ing("Chia Tohumu", 25.0, "g", "2 yemek kaşığı", ShoppingCategory.BAKLIYAT_MAKARNA, 10.0),
-                ing("Bitter Çikolata & Kakao", 12.0, "g", "1 tatlı kaşığı kakao + 1 kare bitter", ShoppingCategory.TATLILAR_ATISTIRMALIK, 10.0)
+                ing("Ham Kakao", 5.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 4.0),
+                ing("Bitter Çikolata", 10.0, "g", "1 kare (ince doğranmış)", ShoppingCategory.TATLILAR_ATISTIRMALIK, 6.0)
             ),
             steps = listOf(
-                "Süt, chia tohumu ve kakaoyu kavanozda çırpıp buzdolabında en az 2 saat bekletin.",
-                "Servis ederken üzerine rendelenmiş bitter çikolata ekleyin."
+                "Kapaklı bir kavanozda ham kakaoyu 2 yemek kaşığı sütle topaksız kalana kadar çırpın, kalan sütü ilave edin.",
+                "Chia tohumlarını ekleyip 30 saniye hızlıca karıştırın ve tohumların dibe çökmemesi için 5 dakika sonra tekrar karıştırın.",
+                "Kapağı kapalı şekilde buzdolabında en az 2 saat (tercihen bir gece) jelleşene kadar soğutun.",
+                "Servis kasesine alıp üzerine bıçakla kıydığınız bitter çikolatayı serperek soğuk tüketin."
             )
         ),
 
@@ -113,14 +119,17 @@ internal object ExtraRecipes {
             accentColorHex = 0xFF7C4D25,
             estimatedCostPerPersonTl = 31.0,
             ingredients = listOf(
-                ing("Olgun Muz", 90.0, "g", "1 küçük boy", ShoppingCategory.SEBZE_MEYVE, 9.0),
+                ing("Muz", 90.0, "g", "1 küçük boy olgun", ShoppingCategory.SEBZE_MEYVE, 9.0),
                 ing("Yumurta", 1.0, "adet", "1 adet", ShoppingCategory.ET_PROTEIN, 6.0),
                 ing("Yulaf Unu", 35.0, "g", "3 yemek kaşığı", ShoppingCategory.EKMEK_UNLU, 6.0),
-                ing("Tahin & Üzüm Pekmezi", 15.0, "g", "1 tatlı kaşığı tahin + 1 tatlı kaşığı pekmez", ShoppingCategory.TATLILAR_ATISTIRMALIK, 10.0)
+                ing("Tahin", 8.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 5.0),
+                ing("Üzüm Pekmezi", 8.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 5.0)
             ),
             steps = listOf(
-                "Muz, yumurta ve yulaf ununu rondoda pürüzsüz hamur olana dek çekin.",
-                "Yapışmaz tavada arkalı önlü 2'şer dakika pişirip üzerine tahin-pekmez gezdirin."
+                "Soyulmuş olgun muzu, yumurtayı ve yulaf ununu rondo haznesine alıp pürüzsüz, akışkan bir harç olana kadar 20 saniye çekin.",
+                "Yapışmaz tavayı orta-kısık ateşte ısıtıp fırça yardımıyla çok hafif yağlayın ve harçtan 2'şer yemek kaşığı dökerek minik daireler oluşturun.",
+                "Üzerinde küçük göz göz kabarcıklar çıkınca spatulayla çevirin ve her iki yüzünü yaklaşık 1.5-2 dakika altın sarısı olana kadar pişirin.",
+                "Pankekleri üst üste dizip ayrı bir kapta karıştırdığınız tahin-pekmez sosunu gezdirerek sıcak servis edin."
             )
         ),
         Recipe(
@@ -146,14 +155,16 @@ internal object ExtraRecipes {
             estimatedCostPerPersonTl = 26.0,
             ingredients = listOf(
                 ing("Yarım Yağlı Süt", 220.0, "ml", "1 su bardağı", ShoppingCategory.SUT_URUNLERI, 12.0),
-                ing("Kırık Pirinç", 25.0, "g", "2 yemek kaşığı", ShoppingCategory.BAKLIYAT_MAKARNA, 4.0),
-                ing("Bal veya Hindistan Cevizi Şekeri", 12.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 5.0),
-                ing("Fındık İçi & Tarçın", 10.0, "g", "1 tatlı kaşığı kırık fındık", ShoppingCategory.TATLILAR_ATISTIRMALIK, 5.0)
+                ing("Baldo Pirinç", 25.0, "g", "2 yemek kaşığı", ShoppingCategory.BAKLIYAT_MAKARNA, 4.0),
+                ing("Çiçek Balı", 12.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 5.0),
+                ing("Kavrulmuş Fındık", 8.0, "g", "1 tatlı kaşığı kırık", ShoppingCategory.TATLILAR_ATISTIRMALIK, 4.0),
+                ing("Tarçın", 1.0, "g", "1 tutam", ShoppingCategory.BAHARAT_SOS, 1.0, pantry = true)
             ),
             steps = listOf(
-                "Pirinci yarım çay bardağı suyla yumuşayana dek haşlayıp sütü ekleyin.",
-                "Kısık ateşte 10 dakika koyulaşana kadar karıştırın, ılındıktan sonra bal katıp buzdolabında soğutun.",
-                "Üzerine tarçın ve kırık fındık serperek servis edin."
+                "Pirinci yıkayıp küçük sos tenceresine alın, üzerine yarım çay bardağı su ekleyip kısık ateşte suyu çekip yumuşayana kadar 6 dakika haşlayın.",
+                "Yarım yağlı sütü ilave edip kaynadıktan sonra ocağı kısın; dibi tutmaması için sık sık karıştırarak 10 dakika krema kıvamı aldırın.",
+                "Ocaktan alıp el yakmayacak ılıklığa gelince çiçek balını karıştırın (yüksek ısıda eklemeyin) ve kaselere paylaştırın.",
+                "Oda ısısına inince buzdolabında soğutun, servis öncesi tarçın ve kırık fındık serperek sunun."
             )
         ),
 
@@ -182,14 +193,17 @@ internal object ExtraRecipes {
             ingredients = listOf(
                 ing("Tavuk Göğsü", 180.0, "g", "180 g küp", ShoppingCategory.ET_PROTEIN, 48.0),
                 ing("Basmati Pirinç", 75.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
-                ing("Meksika Fasulyesi & Mısır", 90.0, "g", "3 yemek kaşığı", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
-                ing("Avokado & Limon", 70.0, "g", "1/2 avokado + 1/2 limon", ShoppingCategory.SEBZE_MEYVE, 14.0),
+                ing("Meksika Fasulyesi", 60.0, "g", "2 yemek kaşığı haşlanmış", ShoppingCategory.BAKLIYAT_MAKARNA, 8.0),
+                ing("Haşlanmış Mısır", 35.0, "g", "1.5 yemek kaşığı", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Avokado", 60.0, "g", "1/2 adet olgun", ShoppingCategory.SEBZE_MEYVE, 12.0),
+                ing("Limon", 20.0, "g", "1/2 adet", ShoppingCategory.SEBZE_MEYVE, 2.0),
                 ing("Kimyon, Toz Biber & Tuz", 4.0, "g", "1 çay kaşığı kimyon, 1/2 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Basmati pirinci haşlayıp limon suyu ve ince kıyılmış maydanozla harmanlayın.",
-                "Tavada tavukları kimyon, toz biber ve tuzla yüksek ateşte 7 dakika pişirin.",
-                "Kaseye pirinç, fasulye, mısır, avokado ve sıcak tavukları yerleştirip servis edin."
+                "Basmati pirinci yıkayıp üzerini 1.5 parmak geçecek sıcak suyla kısık ateşte 12 dakika demleyin, ocaktan alınca limon suyu ve ince maydanozla harmanlayın.",
+                "Küp doğranmış tavuk göğsünü kimyon, toz biber, tuz ve 1 tatlı kaşığı yağ ile harmanlayıp kızgın tavada yüksek ateşte 7 dakika kızartın.",
+                "Siyah fasulye ve mısırı süzüp suyunu alın, avokadoyu ince dilimler halinde hazırlayın.",
+                "Geniş bir kaseye önce limonlu pirinci, üzerine renkli fasulye, mısır, avokado ve sıcak tavukları yerleştirip taze limon sıkarak servis edin."
             )
         ),
         Recipe(
@@ -215,16 +229,18 @@ internal object ExtraRecipes {
             estimatedCostPerPersonTl = 114.0,
             ingredients = listOf(
                 ing("Dana Kıyma", 150.0, "g", "150 g", ShoppingCategory.ET_PROTEIN, 82.0),
-                ing("Küçük Tortilla / Lavaş", 80.0, "g", "2 adet", ShoppingCategory.EKMEK_UNLU, 11.0),
+                ing("Tam Buğday Lavaş", 80.0, "g", "2 küçük tortilla", ShoppingCategory.EKMEK_UNLU, 11.0),
                 ing("Domates Salçası", 20.0, "g", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true),
-                ing("Marul, Mısır & Jalapeno", 80.0, "g", "2 yaprak marul + 2 yk mısır", ShoppingCategory.SEBZE_MEYVE, 10.0),
-                ing("Cheddar veya Kaşar Peyniri", 25.0, "g", "1.5 yemek kaşığı", ShoppingCategory.SUT_URUNLERI, 9.0),
+                ing("Marul & Yeşillik", 50.0, "g", "2-3 yaprak ince doğranmış", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Haşlanmış Mısır", 35.0, "g", "2 yemek kaşığı", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Kaşar Peyniri", 25.0, "g", "1.5 yemek kaşığı rendelenmiş", ShoppingCategory.SUT_URUNLERI, 9.0),
                 ing("Acı Pul Biber, Kimyon & Tuz", 4.0, "g", "1 çay kaşığı kimyon, 1/2 çay kaşığı pul biber", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Tavada kıymayı kavurup domates salçası, kimyon, acı pul biber, tuz ve 3 yemek kaşığı su ekleyin.",
-                "Sosu çekip lezzetler bütünleşene kadar 5 dakika pişirin.",
-                "Isıtılmış tortillalara marul, sıcak kıymalı harç, mısır ve peynir ekleyip servis edin."
+                "Geniş tavada kıymayı orta-yüksek ateşte suyunu çekip rengi dönene kadar 5 dakika kavurun.",
+                "Domates salçası, kimyon, acı pul biber ve tuzu ilave edip 1 dakika kavurduktan sonra 3 yemek kaşığı su ekleyerek 5 dakika soslu pişirin.",
+                "Ayrı kuru bir tavada tortilla/lavaş ekmeklerini arkalı önlü 20'şer saniye ısıtıp yumuşatın.",
+                "Tortillaların içine kıyılmış marul, sıcak kıymalı harç, mısır ve rendelenmiş peynir yerleştirip katlayarak servis edin."
             )
         ),
         Recipe(
@@ -249,17 +265,18 @@ internal object ExtraRecipes {
             accentColorHex = 0xFFF5E6CA,
             estimatedCostPerPersonTl = 42.0,
             ingredients = listOf(
-                ing("Kuru Fasulye (Islatılmış)", 85.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
+                ing("Kuru Fasulye", 85.0, "g", "1/2 su bardağı (ıslatılmış)", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
                 ing("Baldo Pirinç", 75.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 11.0),
                 ing("Domates Salçası", 25.0, "g", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 5.0, pantry = true),
-                ing("Kuru Soğan", 50.0, "g", "1/2 orta boy", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Kuru Soğan", 50.0, "g", "1/2 orta boy yemeklik", ShoppingCategory.SEBZE_MEYVE, 4.0),
                 ing("Zeytinyağı", 15.0, "ml", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 7.0, pantry = true),
                 ing("Tuz & Toz Kırmızı Biber", 4.0, "g", "1 çay kaşığı tuz, 1 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Düdüklü tencerede soğanı zeytinyağında kavurup 1.5 yemek kaşığı domates salçası ve toz kırmızı biber ekleyin.",
-                "Islatılmış fasulyeleri ve sıcak suyu ekleyip kapağını kapatın, düdük sonrası 18 dakika pişirin.",
-                "Yanında pirinç pilavıyla sıcak servis edin."
+                "Düdüklü tencerede yemeklik doğranmış soğanı zeytinyağında pembeleşene kadar 3 dakika kavurun; domates salçası ve toz kırmızı biberi katıp kokusu çıkana dek çevirin.",
+                "Süzülmüş fasulyeleri ekleyip 1 dakika karıştırdıktan sonra üzerini 2 parmak geçecek sıcak su ve tuz ilave edip kapağını kapatın.",
+                "Basınç çıktıktan sonra orta-kısık ateşte 18 dakika pişirip buharını güvenli şekilde tahliye edin.",
+                "Bu sırada pilav tenceresinde pirinci kavurup 1:1.5 sıcak suyla 12 dakika demleyin; fasulye ve pilavı birlikte servis edin."
             )
         ),
         Recipe(
@@ -286,14 +303,16 @@ internal object ExtraRecipes {
             ingredients = listOf(
                 ing("Yeşil Kabak", 220.0, "g", "1.5 orta boy rendelenmiş", ShoppingCategory.SEBZE_MEYVE, 14.0),
                 ing("Yumurta", 1.0, "adet", "1 adet", ShoppingCategory.ET_PROTEIN, 6.0),
-                ing("Beyaz Peynir & Süzme Yoğurt", 110.0, "g", "30g peynir + 80g yoğurt", ShoppingCategory.SUT_URUNLERI, 17.0),
+                ing("Beyaz Peynir", 35.0, "g", "1 dilim ufalanmış", ShoppingCategory.SUT_URUNLERI, 8.0),
+                ing("Süzme Yoğurt", 80.0, "g", "3 yemek kaşığı (sos için)", ShoppingCategory.SUT_URUNLERI, 9.0),
                 ing("Tam Buğday Un", 35.0, "g", "2.5 yemek kaşığı", ShoppingCategory.EKMEK_UNLU, 4.0),
                 ing("Dereotu, Tuz & Pul Biber", 15.0, "g", "1/4 demet dereotu, 1 çay kaşığı tuz", ShoppingCategory.SEBZE_MEYVE, 5.0)
             ),
             steps = listOf(
-                "Rendelenmiş kabakların suyunu iyice sıkıp yumurta, peynir, un, dereotu ve baharatlarla karıştırın.",
-                "Yağlı kağıt serili tepsiye kaşıkla paylaştırıp 190°C fırında 22 dakika kızartın.",
-                "Sarımsaklı süzme yoğurtla sıcak veya ılık servis edin."
+                "Kabakları rendeleyip temiz bir mutfak havlusu veya elinizle suyunu tamamen sıkın (sululuk fırında dağılmayı önler).",
+                "Sıkılmış kabaklara yumurta, ufalanmış beyaz peynir, un, ince kıyılmış dereotu, tuz ve pul biberi ekleyip homojen karıştırın.",
+                "Yağlı kağıt serili fırın tepsisine kaşık yardımıyla 4-5 yassı köfte formunda paylaştırıp üzerine hafifçe yağ sürün.",
+                "Önceden ısıtılmış 190°C fırında 22 dakika kenarları kızarana kadar pişirin; sarımsaklı süzme yoğurtla servis edin."
             )
         ),
         Recipe(
@@ -319,15 +338,17 @@ internal object ExtraRecipes {
             estimatedCostPerPersonTl = 62.0,
             ingredients = listOf(
                 ing("Haşlanmış Nohut", 150.0, "g", "1 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 15.0),
-                ing("Hindistan Cevizi Sütü (Konserve)", 100.0, "ml", "1/2 su bardağı", ShoppingCategory.SUT_URUNLERI, 22.0),
+                ing("Hindistan Cevizi Sütü", 100.0, "ml", "1/2 su bardağı", ShoppingCategory.SUT_URUNLERI, 22.0),
                 ing("Basmati Pirinç", 75.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
-                ing("Domates Salçası & Ispanak", 80.0, "g", "1 yk salça + 1 avuç ıspanak", ShoppingCategory.SEBZE_MEYVE, 9.0),
+                ing("Domates Salçası", 15.0, "g", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true),
+                ing("Ispanak", 60.0, "g", "1 avuç taze yaprak", ShoppingCategory.SEBZE_MEYVE, 5.0),
                 ing("Köri, Zerdeçal, Tuz & Pul Biber", 5.0, "g", "1 çay kaşığı köri, 1/2 çay kaşığı tuz", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true)
             ),
             steps = listOf(
-                "Soğan ve sarımsağı soteleyip 1 yemek kaşığı domates salçası ve köri baharatını kokusu çıkana kadar kavurun.",
-                "Nohut ve hindistan cevizi sütünü ekleyip 10 dakika kıvam aldırın, son dakika ıspanakları ekleyin.",
-                "Haşlanmış basmati pirinçle sıcak servis yapın."
+                "Basmati pirinci yıkayıp sıcak suyla 12 dakika haşlayın ve demlenmeye bırakın.",
+                "Ayrı tavada sarımsak ve soğanı 2 dakika soteleyip domates salçası, köri ve zerdeçalı 1 dakika kavurarak aromayı açın.",
+                "Nohut ve hindistan cevizi sütünü ekleyip orta-kısık ateşte sos yoğunlaşana kadar 10 dakika kaynatın.",
+                "Ocaktan almadan 2 dakika önce ıspanak yapraklarını ekleyip söndürün, sıcak basmati pirinçle servis edin."
             )
         ),
         Recipe(
@@ -353,14 +374,15 @@ internal object ExtraRecipes {
             estimatedCostPerPersonTl = 79.0,
             ingredients = listOf(
                 ing("Hindi Göğüs Fileto", 180.0, "g", "180 g ince dilim", ShoppingCategory.ET_PROTEIN, 48.0),
-                ing("Haşlanmış Patates", 200.0, "g", "2 orta boy küp", ShoppingCategory.SEBZE_MEYVE, 11.0),
-                ing("Taze Yeşil Soğan & Maydanoz", 35.0, "g", "3 dal soğan + maydanoz", ShoppingCategory.SEBZE_MEYVE, 7.0),
+                ing("Patates", 200.0, "g", "2 orta boy küp doğranmış", ShoppingCategory.SEBZE_MEYVE, 11.0),
+                ing("Maydanoz & Yeşil Soğan", 35.0, "g", "3 dal yeşil soğan + maydanoz", ShoppingCategory.SEBZE_MEYVE, 7.0),
                 ing("Zeytinyağı, Hardal & Limon", 15.0, "ml", "1 yk zeytinyağı, 1 tatlı kaşığı hardal", ShoppingCategory.BAHARAT_SOS, 13.0)
             ),
             steps = listOf(
-                "Patatesleri küp doğrayıp haşlayın ve soğutun.",
-                "Hindi filetoları tuz, karabiber ve limonla ızgara tavada 6 dakika pişirip dilimleyin.",
-                "Patatesleri yeşil soğan, maydanoz, hardal ve zeytinyağı ile harmanlayıp hindi dilimleriyle servis edin."
+                "Patatesleri soyup eşit küplere bölün, tuzlu suda dağılmayacak dirilikte 12 dakika haşlayıp süzün ve ılıtın.",
+                "Hindi filetoları tuz, karabiber, 1 tatlı kaşığı zeytinyağı ve limon suyuyla 2 dakika marine edin.",
+                "Kızgın döküm ızgara tavada hindilerin her iki yüzünü 3-4 dakika mühürleyip 2 dakika dinlendirdikten sonra verev dilimleyin.",
+                "Hardal, limon suyu ve zeytinyağını çırpıp soğuyan patates, yeşil soğan ve maydanozla harmanlayın; hindi dilimleriyle servis edin."
             )
         ),
         Recipe(
@@ -385,16 +407,18 @@ internal object ExtraRecipes {
             accentColorHex = 0xFF4F8A4B,
             estimatedCostPerPersonTl = 84.0,
             ingredients = listOf(
-                ing("Tagliatelle veya Fettuccine Makarna", 90.0, "g", "1 porsiyon", ShoppingCategory.BAKLIYAT_MAKARNA, 13.0),
-                ing("Tavuk Göğsü", 160.0, "g", "160 g şerit", ShoppingCategory.ET_PROTEIN, 43.0),
+                ing("Fettuccine Makarna", 90.0, "g", "1 porsiyon", ShoppingCategory.BAKLIYAT_MAKARNA, 13.0),
+                ing("Tavuk Göğsü", 160.0, "g", "160 g şerit doğranmış", ShoppingCategory.ET_PROTEIN, 43.0),
                 ing("Kültür Mantarı", 90.0, "g", "5 adet dilimli", ShoppingCategory.SEBZE_MEYVE, 14.0),
-                ing("Süt & Kaşar Peyniri", 115.0, "g", "1/2 çay bardağı süt + 1 yk kaşar", ShoppingCategory.SUT_URUNLERI, 10.0),
+                ing("Yarım Yağlı Süt", 100.0, "ml", "1/2 su bardağı", ShoppingCategory.SUT_URUNLERI, 6.0),
+                ing("Kaşar Peyniri", 20.0, "g", "1.5 yemek kaşığı rendelenmiş", ShoppingCategory.SUT_URUNLERI, 8.0),
                 ing("Sarımsak, Karabiber & Tuz", 4.0, "g", "1 diş sarımsak, 1 çay kaşığı tuz", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true)
             ),
             steps = listOf(
-                "Makarnayı haşlayın.",
-                "Tavada tavuk ve dilim mantarları sarımsakla yüksek ateşte 7 dakika soteleyin.",
-                "Süt, 1 yemek kaşığı makarna suyu ve kaşar peynirini ekleyip kıvam alınca makarnayla karıştırın."
+                "Geniş tencerede kaynayan tuzlu suda fettuccine makarnayı 9 dakika haşlayın; süzmeden önce yarım çay bardağı haşlama suyu ayırın.",
+                "Geniş tavada ince şerit tavukları yüksek ateşte 4 dakika kızartıp dilimlenmiş mantar ve sarımsağı ekleyerek 4 dakika daha soteleyin.",
+                "Süt, ayırdığınız nişastalı makarna suyu ve rendelenmiş kaşarı tavaya ekleyin; kısık ateşte 2 dakika sos kıvam alana kadar karıştırın.",
+                "Haşlanmış makarnayı tavaya alıp sosla iyice bağlayın, üzerine taze çekilmiş karabiber serpip sıcak servis edin."
             )
         ),
         Recipe(
@@ -420,13 +444,16 @@ internal object ExtraRecipes {
             estimatedCostPerPersonTl = 64.0,
             ingredients = listOf(
                 ing("Burgu Makarna", 85.0, "g", "1 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 10.0),
-                ing("Mini Mozzarella veya Beyaz Peynir", 70.0, "g", "2 kibrit kutusu", ShoppingCategory.SUT_URUNLERI, 26.0),
-                ing("Çeri Domates & Roka", 120.0, "g", "6 çeri domates + 1 avuç roka", ShoppingCategory.SEBZE_MEYVE, 14.0),
+                ing("Mozzarella Peyniri", 70.0, "g", "2 kibrit kutusu", ShoppingCategory.SUT_URUNLERI, 26.0),
+                ing("Çeri Domates", 85.0, "g", "6 adet ikiye bölünmüş", ShoppingCategory.SEBZE_MEYVE, 9.0),
+                ing("Roka & Yeşillik", 35.0, "g", "1 avuç taze yaprak", ShoppingCategory.SEBZE_MEYVE, 5.0),
                 ing("Fesleğen Pesto & Zeytinyağı", 20.0, "g", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 14.0)
             ),
             steps = listOf(
-                "Burgu makarnayı haşlayıp soğuk sudan geçirin.",
-                "Pesto sosu, ikiye bölünmüş çeri domatesleri, peyniri ve taze rokayı makarnayla karıştırıp soğuk servis edin."
+                "Burgu makarnayı tuzlu suda diri kıvamda (9 dk) haşlayın, süzüp hemen soğuk sudan geçirerek soğutun.",
+                "Soğumuş makarnayı geniş bir salata kasesine alıp fesleğen pesto ve 1 tatlı kaşığı zeytinyağı ile her tanesi kaplanana kadar karıştırın.",
+                "İkiye kesilmiş çeri domatesleri, küp doğranmış mozzarella veya beyaz peyniri ve taze roka yapraklarını ekleyin.",
+                "Tuz ve karabiberini kontrol edip nazikçe harmanlayarak soğuk servis yapın."
             )
         )
     )

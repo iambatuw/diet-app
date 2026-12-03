@@ -7,11 +7,10 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,12 +22,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material3.FilterChip
@@ -58,14 +56,17 @@ import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.data.model.WeeklyMealPlan
 import com.sofraplan.app.data.planner.ShoppingListAggregator
 import com.sofraplan.app.ui.components.EditorialRuledBand
+import com.sofraplan.app.ui.components.IngredientThumbnail
 import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.MetricPill
+import com.sofraplan.app.ui.motion.AnimatedCounterText
+import com.sofraplan.app.ui.motion.AnimatedStrokeCheck
 import com.sofraplan.app.ui.motion.LocalMotionConfig
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ShoppingListScreen(
     plan: WeeklyMealPlan,
@@ -79,6 +80,7 @@ fun ShoppingListScreen(
     var hidePantryStaples by remember { mutableStateOf(false) }
     val collapsedCategories = remember { mutableStateMapOf<ShoppingCategory, Boolean>() }
 
+    // Plan veya öğün değiştiğinde otomatik güncel 7 günlük liste üretilir
     val allGrouped = remember(plan) {
         ShoppingListAggregator.buildCategorizedList(plan)
     }
@@ -100,9 +102,9 @@ fun ShoppingListScreen(
             .fillMaxSize()
             .background(palette.canvas),
         contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        // Üst Market & İlerleme Bandı
+        // Üst Market & Canlı Sepet Özeti
         item(key = "shopping_header") {
             EditorialRuledBand(backgroundColor = palette.surface) {
                 Row(
@@ -117,7 +119,7 @@ fun ShoppingListScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        MarketEmblem(market = plan.market, size = 44.dp)
+                        MarketEmblem(market = plan.market, size = 38.dp)
                         Column {
                             Text(
                                 text = "Alışveriş Listesi",
@@ -125,7 +127,7 @@ fun ShoppingListScreen(
                                 color = palette.inkPrimary
                             )
                             Text(
-                                text = "${plan.market.displayName}, Hafta #${plan.weekNumber}",
+                                text = "${plan.days.size} günlük menü, Hafta #${plan.weekNumber}",
                                 style = MaterialTheme.typography.bodySmall.monoFigure(),
                                 color = palette.inkSecondary
                             )
@@ -146,6 +148,7 @@ fun ShoppingListScreen(
                     progress = { animatedProgress },
                     color = palette.sage,
                     trackColor = palette.surfaceWell,
+                    drawStopIndicator = {},
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(8.dp)
@@ -161,7 +164,7 @@ fun ShoppingListScreen(
                 ) {
                     Column {
                         Text("Tahmini Sepet Tutarı", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
-                        Text(
+                        AnimatedCounterText(
                             text = "${formatTl(totalEstimatedTl)} ₺",
                             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold).monoFigure(),
                             color = palette.inkPrimary
@@ -169,7 +172,7 @@ fun ShoppingListScreen(
                     }
                     Column(horizontalAlignment = Alignment.End) {
                         Text("Kalan Sepet", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
-                        Text(
+                        AnimatedCounterText(
                             text = "${formatTl(remainingTl)} ₺ / Bütçe ${formatTl(preferences.weeklyBudgetTl)} ₺",
                             style = MaterialTheme.typography.labelMedium.monoFigure(),
                             color = if (totalEstimatedTl <= preferences.weeklyBudgetTl) palette.sage else palette.honey
@@ -206,25 +209,25 @@ fun ShoppingListScreen(
             }
         }
 
-        // Kategorize Edilmiş Çizgili Bölümler (Kart-içi-kart yok)
+        // Kategorize Edilmiş Alışveriş Bölümleri (AnimateItem + Malzeme Görselleri)
         allGrouped.forEach { (category, categoryItems) ->
             val filtered = categoryItems.filter { item ->
                 (!showOnlyRemaining || !item.isChecked) &&
                     (!hidePantryStaples || !item.isPantryStaple)
             }
             if (filtered.isNotEmpty()) {
-                item(key = "cat_${category.name}") {
-                    val isCollapsed = collapsedCategories[category] == true
-                    val catChecked = filtered.count { it.isChecked }
+                val isCollapsed = collapsedCategories[category] == true
+                val catChecked = filtered.count { it.isChecked }
 
-                    Column(modifier = Modifier.fillMaxWidth()) {
+                item(key = "header_${category.name}") {
+                    Column(modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) {
                         HorizontalDivider(thickness = 2.dp, color = palette.ruleStrong)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
                                 .clickable { collapsedCategories[category] = !isCollapsed }
-                                .padding(vertical = 10.dp, horizontal = 4.dp),
+                                .padding(vertical = 8.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
@@ -250,32 +253,43 @@ fun ShoppingListScreen(
                                 tint = palette.inkSecondary
                             )
                         }
+                    }
+                }
 
-                        AnimatedVisibility(
-                            visible = !isCollapsed,
-                            enter = fadeIn(motion.softTween()) + expandVertically(motion.snappySpring()),
-                            exit = fadeOut(motion.softTween()) + shrinkVertically(motion.snappySpring())
+                if (!isCollapsed) {
+                    itemsIndexed(filtered, key = { _, item -> item.key }) { idx, item ->
+                        val shape = when {
+                            filtered.size == 1 -> RoundedCornerShape(12.dp)
+                            idx == 0 -> RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
+                            idx == filtered.lastIndex -> RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp)
+                            else -> RoundedCornerShape(0.dp)
+                        }
+                        Column(
+                            modifier = Modifier
+                                .animateItem(
+                                    fadeInSpec = motion.softTween(180),
+                                    fadeOutSpec = motion.softTween(160),
+                                    placementSpec = motion.snappySpring()
+                                )
+                                .fillMaxWidth()
+                                .clip(shape)
+                                .background(palette.surface)
                         ) {
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(palette.surface)
-                            ) {
-                                filtered.forEachIndexed { idx, item ->
-                                    if (idx > 0) {
-                                        HorizontalDivider(color = palette.borderSubtle)
-                                    }
-                                    ShoppingItemRow(
-                                        item = item,
-                                        onToggle = { onToggleItem(item.key) }
-                                    )
-                                }
+                            if (idx > 0) {
+                                HorizontalDivider(color = palette.borderSubtle)
                             }
+                            ShoppingItemRow(
+                                item = item,
+                                onToggle = { onToggleItem(item.key) }
+                            )
                         }
                     }
                 }
             }
+        }
+
+        item(key = "bottom_space") {
+            Spacer(modifier = Modifier.height(10.dp))
         }
     }
 }
@@ -302,35 +316,27 @@ private fun ShoppingItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 52.dp)
+            .heightIn(min = 58.dp)
             .background(rowBg)
             .clickable(onClick = onToggle)
-            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp)
             .alpha(contentAlpha),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(24.dp)
-                .clip(CircleShape)
-                .background(if (item.isChecked) palette.sage else palette.canvas)
-                .border(
-                    width = 1.5.dp,
-                    color = if (item.isChecked) palette.sage else palette.inkMuted,
-                    shape = CircleShape
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            if (item.isChecked) {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(15.dp)
-                )
-            }
-        }
+        AnimatedStrokeCheck(
+            checked = item.isChecked,
+            size = 24.dp,
+            checkedContainerColor = palette.sage,
+            uncheckedContainerColor = palette.canvas,
+            uncheckedBorderColor = palette.inkMuted
+        )
+
+        IngredientThumbnail(
+            name = item.name,
+            category = item.category,
+            size = 40.dp
+        )
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -349,7 +355,7 @@ private fun ShoppingItemRow(
 
         Text(
             text = "${item.estimatedCostTl.roundToInt()} ₺",
-            style = MaterialTheme.typography.labelMedium.monoFigure(),
+            style = MaterialTheme.typography.labelLarge.monoFigure(),
             color = palette.inkPrimary
         )
     }

@@ -1,9 +1,11 @@
 package com.sofraplan.app.ui.components
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,12 +35,16 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.sofraplan.app.ui.motion.LocalMotionConfig
+import com.sofraplan.app.ui.motion.rememberBouncyInteraction
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
 
@@ -52,17 +58,42 @@ fun EditorialCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val palette = LocalSofraPalette.current
-    val bg = containerColor ?: if (selected) palette.primarySoft else palette.surface
-    val border = if (selected) BorderStroke(1.5.dp, palette.primary) else BorderStroke(1.dp, palette.borderSubtle)
+    val motion = LocalMotionConfig.current
+    val interactionSource = remember { MutableInteractionSource() }
+
+    val targetBg = containerColor ?: if (selected) palette.primarySoft else palette.surface
+    val animatedBg by animateColorAsState(
+        targetValue = targetBg,
+        animationSpec = motion.softTween(180),
+        label = "CardBg"
+    )
+    val animatedBorderColor by animateColorAsState(
+        targetValue = if (selected) palette.primary else palette.borderSubtle,
+        animationSpec = motion.softTween(180),
+        label = "CardBorder"
+    )
+    val border = BorderStroke(if (selected) 1.5.dp else 1.dp, animatedBorderColor)
     val shape = RoundedCornerShape(16.dp)
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .clip(shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier),
+            .then(
+                if (onClick != null) {
+                    Modifier
+                        .rememberBouncyInteraction(interactionSource)
+                        .clip(shape)
+                        .clickable(
+                            interactionSource = interactionSource,
+                            indication = androidx.compose.material3.ripple(),
+                            onClick = onClick
+                        )
+                } else {
+                    Modifier.clip(shape)
+                }
+            ),
         shape = shape,
-        color = bg,
+        color = animatedBg,
         border = border,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp
@@ -147,10 +178,13 @@ fun SofraPrimaryButton(
     enabled: Boolean = true
 ) {
     val palette = LocalSofraPalette.current
+    val interactionSource = remember { MutableInteractionSource() }
     Button(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         modifier = modifier
+            .rememberBouncyInteraction(interactionSource)
             .fillMaxWidth()
             .height(54.dp),
         shape = RoundedCornerShape(12.dp),
@@ -177,10 +211,14 @@ fun SofraSecondaryButton(
     enabled: Boolean = true
 ) {
     val palette = LocalSofraPalette.current
+    val interactionSource = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = modifier.height(48.dp),
+        interactionSource = interactionSource,
+        modifier = modifier
+            .rememberBouncyInteraction(interactionSource)
+            .height(48.dp),
         shape = RoundedCornerShape(12.dp),
         border = BorderStroke(1.dp, palette.borderSubtle),
         colors = ButtonDefaults.outlinedButtonColors(
@@ -200,11 +238,12 @@ fun QuietStepHeader(
     stepNumber: Int,
     totalSteps: Int,
     title: String,
-    subtitle: String,
+    subtitle: String = "",
     onBack: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalSofraPalette.current
+    val motion = LocalMotionConfig.current
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -230,7 +269,7 @@ fun QuietStepHeader(
             }
 
             Text(
-                text = "Adım $stepNumber / $totalSteps",
+                text = "$stepNumber / $totalSteps",
                 style = MaterialTheme.typography.labelMedium.monoFigure(),
                 color = palette.inkSecondary
             )
@@ -245,31 +284,36 @@ fun QuietStepHeader(
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             for (i in 1..totalSteps) {
+                val segColor by animateColorAsState(
+                    targetValue = if (i <= stepNumber) palette.primary else palette.borderSubtle,
+                    animationSpec = motion.softTween(220),
+                    label = "StepSeg$i"
+                )
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(3.dp)
+                        .height(3.5.dp)
                         .clip(RoundedCornerShape(2.dp))
-                        .background(
-                            if (i <= stepNumber) palette.primary else palette.borderSubtle
-                        )
+                        .background(segColor)
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         Text(
             text = title,
             style = MaterialTheme.typography.displaySmall,
             color = palette.inkPrimary
         )
-        Spacer(modifier = Modifier.height(6.dp))
-        Text(
-            text = subtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = palette.inkSecondary
-        )
+        if (subtitle.isNotBlank()) {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = subtitle,
+                style = MaterialTheme.typography.bodyMedium,
+                color = palette.inkSecondary
+            )
+        }
     }
 }
 

@@ -2,20 +2,25 @@ package com.sofraplan.app.ui.screens
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -29,13 +34,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.ThumbDown
 import androidx.compose.material.icons.rounded.ThumbUp
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +47,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -53,10 +56,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.model.CuisineVibe
@@ -66,14 +73,17 @@ import com.sofraplan.app.ui.components.MetricPill
 import com.sofraplan.app.ui.components.QuietStepHeader
 import com.sofraplan.app.ui.components.SofraPrimaryButton
 import com.sofraplan.app.ui.components.SofraSecondaryButton
+import com.sofraplan.app.ui.components.cuisineVibeGallery
+import com.sofraplan.app.ui.motion.AnimatedSegmentedBar
 import com.sofraplan.app.ui.motion.LocalMotionConfig
+import com.sofraplan.app.ui.motion.staggeredReveal
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CuisineSwipeScreen(
     stepNumber: Int,
@@ -103,11 +113,11 @@ fun CuisineSwipeScreen(
             stepNumber = stepNumber,
             totalSteps = totalSteps,
             title = "Nasıl bir hafta istersin?",
-            subtitle = "Sevdiklerini sağa, istemediklerini sola, ara sıra istediklerini yukarı kaydır veya butonlara dokun.",
+            subtitle = if (remaining.isEmpty()) "Menü ağırlığını aşağıdan düzenleyebilirsin." else "Beğendiklerini sağa, istemediklerini sola kaydır.",
             onBack = onBack
         )
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(14.dp))
 
         AnimatedContent(
             targetState = remaining.isEmpty(),
@@ -171,10 +181,20 @@ private fun SwipeDeckContent(
     val offsetY = remember { Animatable(0f) }
     var isCommitting by remember { mutableStateOf(false) }
 
+    // Kart üzerindeki yemek fotoğrafı her konseptte ve her döngüde değişebilir
+    val gallery = remember(topVibe) { cuisineVibeGallery(topVibe) }
+    var photoIndex by remember(topVibe) { mutableIntStateOf(doneCount % gallery.size) }
+
     LaunchedEffect(topVibe) {
         offsetX.snapTo(0f)
         offsetY.snapTo(0f)
         isCommitting = false
+        if (motion.allowAmbientLoops && gallery.size > 1) {
+            while (true) {
+                delay(2800L)
+                photoIndex = (photoIndex + 1) % gallery.size
+            }
+        }
     }
 
     fun commitDecision(decision: SwipeDecision) {
@@ -182,11 +202,11 @@ private fun SwipeDeckContent(
         isCommitting = true
         scope.launch {
             val targetX = when (decision) {
-                SwipeDecision.LOVE -> 900f
-                SwipeDecision.SKIP -> -900f
+                SwipeDecision.LOVE -> 920f
+                SwipeDecision.SKIP -> -920f
                 SwipeDecision.LESS -> 0f
             }
-            val targetY = if (decision == SwipeDecision.LESS) -750f else 80f
+            val targetY = if (decision == SwipeDecision.LESS) -780f else 80f
             launch { offsetX.animateTo(targetX, motion.softTween(190)) }
             offsetY.animateTo(targetY, motion.softTween(190))
             onSwipe(topVibe, decision)
@@ -198,56 +218,93 @@ private fun SwipeDeckContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
+        // Sadece sade ilerleme noktaları + kompakt sayaç
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
+            Row(
+                modifier = Modifier.weight(1f),
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                for (i in 0 until totalCount) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(
+                                when {
+                                    i < doneCount -> palette.sage
+                                    i == doneCount -> palette.primary
+                                    else -> palette.borderSubtle
+                                }
+                            )
+                    )
+                }
+            }
             Text(
-                text = "${doneCount + 1} / $totalCount konsept",
+                text = "${doneCount + 1}/$totalCount",
                 style = MaterialTheme.typography.labelMedium.monoFigure(),
                 color = palette.inkSecondary
             )
-            Text(
-                text = "Sola Hayır | Yukarı Az | Sağa Evet",
-                style = MaterialTheme.typography.labelSmall,
-                color = palette.inkSecondary
-            )
         }
+
+        val loveAlpha = ((offsetX.value - 36f) / 180f).coerceIn(0f, 1f)
+        val skipAlpha = ((-offsetX.value - 36f) / 180f).coerceIn(0f, 1f)
+        val lessAlpha = ((-offsetY.value - 36f) / 150f).coerceIn(0f, 1f)
+        val dragFactor = (maxOf(abs(offsetX.value) / 240f, abs(offsetY.value) / 200f)).coerceIn(0f, 1f)
 
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(vertical = 16.dp),
+                .padding(vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            // Alttaki bir sonraki kart (derinlik hissi için sakin önizleme)
+            // Alttaki bir sonraki kart (yemek fotoğrafıyla derinlik ölçeklemesi)
             if (nextVibe != null) {
+                val backScale = 0.93f + (0.05f * dragFactor)
+                val backY = (14f * (1f - dragFactor)).roundToInt()
+                val nextPhoto = remember(nextVibe) { cuisineVibeGallery(nextVibe).first() }
                 Surface(
                     shape = RoundedCornerShape(24.dp),
-                    color = Color(nextVibe.cardTintHex).copy(alpha = 0.7f),
+                    color = palette.surface,
                     border = BorderStroke(1.dp, palette.borderSubtle),
                     modifier = Modifier
-                        .fillMaxWidth(0.92f)
-                        .height(310.dp)
-                        .offset(y = 14.dp)
-                ) {}
+                        .fillMaxWidth()
+                        .height(356.dp)
+                        .offset { IntOffset(0, backY.dp.roundToPx()) }
+                        .graphicsLayer {
+                            scaleX = backScale
+                            scaleY = backScale
+                            alpha = 0.72f + (0.20f * dragFactor)
+                        }
+                ) {
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        Image(
+                            painter = painterResource(id = nextPhoto),
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(205.dp)
+                                .alpha(0.5f)
+                        )
+                    }
+                }
             }
 
-            // Aktif kaydırılabilir kart
-            val dragRotation = if (motion.reduceMotion) 0f else (offsetX.value / 35f).coerceIn(-12f, 12f)
-            val loveAlpha = ((offsetX.value - 40f) / 180f).coerceIn(0f, 1f)
-            val skipAlpha = ((-offsetX.value - 40f) / 180f).coerceIn(0f, 1f)
-            val lessAlpha = ((-offsetY.value - 40f) / 150f).coerceIn(0f, 1f)
-
+            // Aktif kaydırılabilir yemek görselli konsept kartı
+            val dragRotation = if (motion.reduceMotion) 0f else (offsetX.value / 34f).coerceIn(-12f, 12f)
             Surface(
                 shape = RoundedCornerShape(24.dp),
-                color = Color(topVibe.cardTintHex),
+                color = palette.surface,
                 border = BorderStroke(1.5.dp, palette.borderSubtle),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(320.dp)
+                    .height(360.dp)
                     .offset { IntOffset(offsetX.value.roundToInt(), offsetY.value.roundToInt()) }
                     .graphicsLayer { rotationZ = dragRotation }
                     .pointerInput(topVibe) {
@@ -255,9 +312,9 @@ private fun SwipeDeckContent(
                             onDragEnd = {
                                 if (isCommitting) return@detectDragGestures
                                 when {
-                                    offsetX.value > 220f -> commitDecision(SwipeDecision.LOVE)
-                                    offsetX.value < -220f -> commitDecision(SwipeDecision.SKIP)
-                                    offsetY.value < -180f && abs(offsetX.value) < 180f -> commitDecision(SwipeDecision.LESS)
+                                    offsetX.value > 210f -> commitDecision(SwipeDecision.LOVE)
+                                    offsetX.value < -210f -> commitDecision(SwipeDecision.SKIP)
+                                    offsetY.value < -170f && abs(offsetX.value) < 180f -> commitDecision(SwipeDecision.LESS)
                                     else -> scope.launch {
                                         launch { offsetX.animateTo(0f, motion.snappySpring()) }
                                         offsetY.animateTo(0f, motion.snappySpring())
@@ -282,75 +339,154 @@ private fun SwipeDeckContent(
                         )
                     }
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp)
-                ) {
-                    // Damga rozetleri (yalnızca sürüklerken görünür)
+                Box(modifier = Modifier.fillMaxSize()) {
+                    // Arka/üst bölümde konseptin gerçek yemek fotoğrafı (her yemek döngüsünde değişir)
+                    AnimatedContent(
+                        targetState = gallery[photoIndex % gallery.size],
+                        transitionSpec = { fadeIn(motion.softTween(450)) togetherWith fadeOut(motion.softTween(450)) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(235.dp)
+                            .align(Alignment.TopCenter),
+                        label = "CuisineCardPhoto"
+                    ) { drawableId ->
+                        Image(
+                            painter = painterResource(id = drawableId),
+                            contentDescription = topVibe.displayName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    }
+
+                    // Fotoğraftan sıcak yüzeye yumuşak editoryal geçiş gradyanı
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(242.dp)
+                            .align(Alignment.TopCenter)
+                            .background(
+                                Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color(0x22000000),
+                                        Color.Transparent,
+                                        Color(topVibe.cardTintHex).copy(alpha = 0.88f),
+                                        Color(topVibe.cardTintHex)
+                                    )
+                                )
+                            )
+                    )
+
+                    // Alt bilgi gövdesi
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .padding(top = 185.dp)
+                            .background(Color(topVibe.cardTintHex))
+                            .padding(horizontal = 22.dp, vertical = 18.dp)
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(
+                                text = topVibe.displayName,
+                                style = MaterialTheme.typography.displaySmall,
+                                color = palette.inkPrimary
+                            )
+                            Text(
+                                text = topVibe.subtitle,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = palette.inkSecondary,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = topVibe.highlights,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = palette.primaryPressed,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+
+                    // Sağ üstte dokunulabilir fotoğraf değiştirme halkası
+                    if (gallery.size > 1) {
+                        Surface(
+                            color = palette.surface.copy(alpha = 0.88f),
+                            shape = RoundedCornerShape(20.dp),
+                            modifier = Modifier
+                                .align(Alignment.TopEnd)
+                                .padding(14.dp)
+                                .clip(RoundedCornerShape(20.dp))
+                                .clickable { photoIndex = (photoIndex + 1) % gallery.size }
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = "Farklı tabak gör",
+                                    tint = palette.inkPrimary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = "${(photoIndex % gallery.size) + 1}/${gallery.size}",
+                                    style = MaterialTheme.typography.labelSmall.monoFigure(),
+                                    color = palette.inkPrimary
+                                )
+                            }
+                        }
+                    }
+
+                    // Sürükleme damgaları
                     if (loveAlpha > 0.05f) {
                         SwipeStamp(
                             text = "İSTİYORUM",
                             color = palette.sage,
                             modifier = Modifier
                                 .align(Alignment.TopStart)
+                                .padding(18.dp)
                                 .alpha(loveAlpha)
                         )
                     }
                     if (skipAlpha > 0.05f) {
                         SwipeStamp(
-                            text = "İSTEMİYORUM",
+                            text = "İSTEMEM",
                             color = palette.danger,
                             modifier = Modifier
-                                .align(Alignment.TopEnd)
+                                .align(Alignment.TopStart)
+                                .padding(18.dp)
                                 .alpha(skipAlpha)
                         )
                     }
                     if (lessAlpha > 0.05f) {
                         SwipeStamp(
-                            text = "AZ SEVİYORUM",
+                            text = "ARA SIRA",
                             color = palette.honey,
                             modifier = Modifier
                                 .align(Alignment.TopCenter)
+                                .padding(18.dp)
                                 .alpha(lessAlpha)
-                        )
-                    }
-
-                    Column(
-                        modifier = Modifier.align(Alignment.CenterStart),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Text(
-                            text = topVibe.displayName,
-                            style = MaterialTheme.typography.displaySmall,
-                            color = palette.inkPrimary
-                        )
-                        Text(
-                            text = topVibe.subtitle,
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = palette.inkSecondary
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        HorizontalDivider(color = palette.borderSubtle)
-                        Text(
-                            text = topVibe.highlights,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = palette.inkPrimary
                         )
                     }
                 }
             }
         }
 
-        // Aksiyon Butonları: Geri Al + Sola (Hayır) + Az Seviyorum + Sağa (Evet)
+        // Alt Kontrol Butonları (sürükleme yönüne göre ölçek tepkisi)
+        val loveBtnScale by animateFloatAsState(1f + loveAlpha * 0.14f, label = "LoveScale")
+        val skipBtnScale by animateFloatAsState(1f + skipAlpha * 0.14f, label = "SkipScale")
+        val lessBtnScale by animateFloatAsState(1f + lessAlpha * 0.14f, label = "LessScale")
+
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(bottom = 8.dp),
+                .padding(bottom = 6.dp),
             horizontalArrangement = Arrangement.SpaceEvenly,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Geri Al
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(
                     onClick = onUndo,
@@ -371,15 +507,15 @@ private fun SwipeDeckContent(
                 Text("Geri Al", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
             }
 
-            // İstemiyorum
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(
                     onClick = { commitDecision(SwipeDecision.SKIP) },
                     modifier = Modifier
                         .size(58.dp)
+                        .graphicsLayer { scaleX = skipBtnScale; scaleY = skipBtnScale }
                         .clip(CircleShape)
                         .background(palette.dangerSoft)
-                        .border(1.dp, palette.danger.copy(alpha = 0.35f), CircleShape)
+                        .border(1.5.dp, palette.danger.copy(alpha = 0.4f), CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
@@ -392,15 +528,15 @@ private fun SwipeDeckContent(
                 Text("İstemem", style = MaterialTheme.typography.labelSmall, color = palette.danger)
             }
 
-            // Az Seviyorum
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(
                     onClick = { commitDecision(SwipeDecision.LESS) },
                     modifier = Modifier
                         .size(52.dp)
+                        .graphicsLayer { scaleX = lessBtnScale; scaleY = lessBtnScale }
                         .clip(CircleShape)
                         .background(palette.honeySoft)
-                        .border(1.dp, palette.honey.copy(alpha = 0.4f), CircleShape)
+                        .border(1.5.dp, palette.honey.copy(alpha = 0.45f), CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ThumbDown,
@@ -413,15 +549,15 @@ private fun SwipeDeckContent(
                 Text("Az Severim", style = MaterialTheme.typography.labelSmall, color = palette.honey)
             }
 
-            // İstiyorum
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 IconButton(
                     onClick = { commitDecision(SwipeDecision.LOVE) },
                     modifier = Modifier
                         .size(58.dp)
+                        .graphicsLayer { scaleX = loveBtnScale; scaleY = loveBtnScale }
                         .clip(CircleShape)
                         .background(palette.sageSoft)
-                        .border(1.dp, palette.sage.copy(alpha = 0.4f), CircleShape)
+                        .border(1.5.dp, palette.sage.copy(alpha = 0.45f), CircleShape)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ThumbUp,
@@ -445,7 +581,7 @@ private fun SwipeStamp(
 ) {
     Surface(
         modifier = modifier,
-        color = color.copy(alpha = 0.14f),
+        color = Color.White.copy(alpha = 0.92f),
         shape = RoundedCornerShape(10.dp),
         border = BorderStroke(2.dp, color)
     ) {
@@ -466,114 +602,130 @@ private fun SwipeSummaryContent(
     onResetDeck: () -> Unit
 ) {
     val palette = LocalSofraPalette.current
-    val loved = CuisineVibe.entries.filter { decisions[it] == SwipeDecision.LOVE }
-    val less = CuisineVibe.entries.filter { decisions[it] == SwipeDecision.LESS }
-    val skipped = CuisineVibe.entries.filter { decisions[it] == SwipeDecision.SKIP }
+    val orderedVibes = remember(decisions) {
+        val rank = mapOf(SwipeDecision.LOVE to 0, SwipeDecision.LESS to 1, SwipeDecision.SKIP to 2)
+        CuisineVibe.entries.sortedBy { rank[decisions[it] ?: SwipeDecision.LESS] ?: 1 }
+    }
+    val loveCount = orderedVibes.count { (decisions[it] ?: SwipeDecision.LESS) == SwipeDecision.LOVE }
+    val lessCount = orderedVibes.count { (decisions[it] ?: SwipeDecision.LESS) == SwipeDecision.LESS }
+    val skipCount = orderedVibes.count { decisions[it] == SwipeDecision.SKIP }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Damak Zevki Özetin",
-                style = MaterialTheme.typography.headlineSmall,
-                color = palette.inkPrimary
-            )
-            SofraSecondaryButton(
-                text = "Tekrar Kaydır",
-                onClick = onResetDeck
-            )
+        // Görsel oran çubuğu + Tekrar Kaydır
+        EditorialCard(contentPadding = PaddingValues(14.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = "Haftalık Dağılımın",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.inkPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        MetricPill("Çok $loveCount", palette.sageSoft, palette.sage, useMono = true)
+                        MetricPill("Az $lessCount", palette.honeySoft, palette.honey, useMono = true)
+                        if (skipCount > 0) {
+                            MetricPill("Yok $skipCount", palette.dangerSoft, palette.danger, useMono = true)
+                        }
+                    }
+                }
+                SofraSecondaryButton(
+                    text = "Tekrar Kaydır",
+                    onClick = onResetDeck
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(8.dp)
+                    .clip(CircleShape)
+                    .background(palette.surfaceWell),
+                horizontalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                if (loveCount > 0) {
+                    Box(modifier = Modifier.weight(loveCount.toFloat()).fillMaxHeight().background(palette.sage))
+                }
+                if (lessCount > 0) {
+                    Box(modifier = Modifier.weight(lessCount.toFloat()).fillMaxHeight().background(palette.honey))
+                }
+                if (skipCount > 0) {
+                    Box(modifier = Modifier.weight(skipCount.toFloat()).fillMaxHeight().background(palette.danger.copy(alpha = 0.55f)))
+                }
+            }
         }
 
-        Text(
-            text = "Bir etikete dokunarak tercihini (Çok -> Az -> İstemiyorum) hızlıca değiştirebilirsin.",
-            style = MaterialTheme.typography.bodySmall,
-            color = palette.inkSecondary
-        )
+        // Her mutfak için yemek görselli & kayar anahtarlı modern satırlar
+        orderedVibes.forEachIndexed { idx, vibe ->
+            val currentDecision = decisions[vibe] ?: SwipeDecision.LESS
+            val photoId = remember(vibe) { cuisineVibeGallery(vibe).first() }
+            val decisionOptions = listOf(SwipeDecision.LOVE, SwipeDecision.LESS, SwipeDecision.SKIP)
+            val activeAccent = when (currentDecision) {
+                SwipeDecision.LOVE -> palette.sage
+                SwipeDecision.LESS -> palette.honey
+                SwipeDecision.SKIP -> palette.danger
+            }
 
-        DecisionGroupCard(
-            title = "Çok İstiyorum (${loved.size})",
-            subtitle = "Haftalık menünün ana ağırlığını bu mutfaklar oluşturacak",
-            items = loved,
-            chipContainer = palette.sageSoft,
-            chipContent = palette.sage,
-            onCycle = { vibe -> onChangeDecision(vibe, SwipeDecision.LESS) }
-        )
-
-        DecisionGroupCard(
-            title = "Az Seviyorum / Ara Sıra (${less.size})",
-            subtitle = "En sonda ve haftada en fazla 1-2 kez yer verilecek",
-            items = less,
-            chipContainer = palette.honeySoft,
-            chipContent = palette.honey,
-            onCycle = { vibe -> onChangeDecision(vibe, SwipeDecision.SKIP) }
-        )
-
-        DecisionGroupCard(
-            title = "İstemiyorum (${skipped.size})",
-            subtitle = "Bu hafta mümkün olduğunca hariç tutulacak",
-            items = skipped,
-            chipContainer = palette.dangerSoft,
-            chipContent = palette.danger,
-            onCycle = { vibe -> onChangeDecision(vibe, SwipeDecision.LOVE) }
-        )
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun DecisionGroupCard(
-    title: String,
-    subtitle: String,
-    items: List<CuisineVibe>,
-    chipContainer: Color,
-    chipContent: Color,
-    onCycle: (CuisineVibe) -> Unit
-) {
-    val palette = LocalSofraPalette.current
-    EditorialCard {
-        Text(text = title, style = MaterialTheme.typography.titleMedium, color = palette.inkPrimary)
-        Spacer(modifier = Modifier.height(2.dp))
-        Text(text = subtitle, style = MaterialTheme.typography.bodySmall, color = palette.inkSecondary)
-        Spacer(modifier = Modifier.height(10.dp))
-        if (items.isEmpty()) {
-            Text(
-                text = "Bu grupta seçim yok",
-                style = MaterialTheme.typography.bodySmall,
-                color = palette.inkMuted
-            )
-        } else {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+            EditorialCard(
+                modifier = Modifier.staggeredReveal(idx, key = vibe),
+                contentPadding = PaddingValues(12.dp)
             ) {
-                items.forEach { vibe ->
-                    FilterChip(
-                        selected = true,
-                        onClick = { onCycle(vibe) },
-                        label = { Text(vibe.displayName) },
-                        leadingIcon = {
-                            Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(16.dp))
-                        },
-                        colors = FilterChipDefaults.filterChipColors(
-                            selectedContainerColor = chipContainer,
-                            selectedLabelColor = chipContent,
-                            selectedLeadingIconColor = chipContent
-                        ),
-                        border = FilterChipDefaults.filterChipBorder(
-                            enabled = true,
-                            selected = true,
-                            selectedBorderColor = chipContent.copy(alpha = 0.25f)
-                        )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Image(
+                        painter = painterResource(id = photoId),
+                        contentDescription = vibe.displayName,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .border(1.dp, palette.borderSubtle, RoundedCornerShape(12.dp))
                     )
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = vibe.displayName,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.inkPrimary
+                        )
+                        Text(
+                            text = vibe.highlights,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.inkSecondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.height(10.dp))
+                AnimatedSegmentedBar(
+                    options = decisionOptions,
+                    selectedIndex = decisionOptions.indexOf(currentDecision),
+                    labelProvider = {
+                        when (it) {
+                            SwipeDecision.LOVE -> "Çok"
+                            SwipeDecision.LESS -> "Az"
+                            SwipeDecision.SKIP -> "İstemem"
+                        }
+                    },
+                    onSelect = { _, picked -> onChangeDecision(vibe, picked) },
+                    activeColor = activeAccent
+                )
             }
         }
     }

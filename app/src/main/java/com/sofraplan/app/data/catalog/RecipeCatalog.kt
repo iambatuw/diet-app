@@ -119,9 +119,10 @@ object RecipeCatalog {
                 ing("Tarçın", 2.0, "g", "1/2 çay kaşığı", ShoppingCategory.BAHARAT_SOS, 1.0, pantry = true)
             ),
             steps = listOf(
-                "Kaseye süzme yoğurdu ve yulaf ezmesini alıp tarçınla pürüzsüz olana kadar karıştırın.",
-                "Üzerine dilimlenmiş taze muzları yerleştirin.",
-                "Fıstık ezmesini kaşık ucuyla gezdirerek soğuk olarak servis edin."
+                "Derin bir kahvaltı kasesine süzme yoğurdu alın, yulaf ezmesi ve tarçını ilave edip pürüzsüz kıvam alana kadar kaşıkla karıştırın.",
+                "Yulafın hafif yumuşaması için karışımı tezgah üzerinde 3 dakika bekletin.",
+                "Muzu halka şeklinde dilimleyip kase yüzeyine yelpaze biçiminde yerleştirin.",
+                "Şekersiz fıstık ezmesini kaşık ucuyla üzerine gezdirerek soğuk servis edin."
             )
         ),
         Recipe(
@@ -153,10 +154,10 @@ object RecipeCatalog {
                 ing("Limon Suyu & Pul Biber", 5.0, "ml", "1 tatlı kaşığı limon, 1 çay kaşığı pul biber", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true)
             ),
             steps = listOf(
-                "Ekşi mayalı ekmek dilimlerini tost makinesinde 3 dakika çıtırlaşana kadar kızartın.",
-                "Olgun avokadoyu çatalla ezip limon suyu, tuz ve pul biberle karıştırın.",
-                "Kızarmış ekmeklerin üzerine avokado püresini sürün, ufalanmış beyaz peyniri serpin.",
-                "Tost makinesinin ızgarasında veya ayrı ufak tavada pişirdiğiniz yumurtayı üzerine ekleyip sıcak servis yapın."
+                "Ekşi mayalı ekmek dilimlerini önceden ısınmış tost makinesinde 3 dakika altın sarısı çıtırlığa ulaşana kadar kızartın.",
+                "Olgun avokadoyu kaşıkla kaseye çıkarıp çatalla ezin; limon suyu, bir tutam tuz ve pul biberle krema kıvamına getirin.",
+                "Tost makinesinin ızgarasında pişirme kağıdı üzerinde (veya ufak tavada) yumurtaları tercihinize göre 4 dakika pişirin.",
+                "Kızarmış ekmeklere avokado püresi sürün, ufalanmış beyaz peynir ve yumurtayı yerleştirerek sıcak servis edin."
             )
         ),
         Recipe(
@@ -183,14 +184,16 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Ezine Beyaz Peynir", 80.0, "g", "2 kibrit kutusu", ShoppingCategory.SUT_URUNLERI, 24.0),
                 ing("Siyah Zeytin", 30.0, "g", "10-12 adet", ShoppingCategory.SEBZE_MEYVE, 9.0),
-                ing("Salatalık & Domates", 160.0, "g", "1 salatalık + 1 domates", ShoppingCategory.SEBZE_MEYVE, 10.0),
+                ing("Domates", 90.0, "g", "1 adet orta boy", ShoppingCategory.SEBZE_MEYVE, 5.0),
+                ing("Salatalık", 70.0, "g", "1 adet orta boy", ShoppingCategory.SEBZE_MEYVE, 5.0),
                 ing("Ceviz İçi", 15.0, "g", "3 tam ceviz", ShoppingCategory.TATLILAR_ATISTIRMALIK, 7.0),
                 ing("Çavdar Ekmeği", 50.0, "g", "2 dilim", ShoppingCategory.EKMEK_UNLU, 5.0)
             ),
             steps = listOf(
-                "Salatalık ve domatesleri iri dilimler halinde doğrayıp servis tabağına alın.",
-                "Ezine peynirini, siyah zeytini ve ceviz içlerini tabağa yerleştirin.",
-                "Üzerine hafif kekik ve zeytinyağı gezdirip çavdar ekmeğiyle servis edin."
+                "Domates ve salatalıkları yıkayıp söğüş dilimler halinde geniş kahvaltı tabağına dizin.",
+                "Ezine beyaz peyniri ikiye bölüp tabağın bir köşesine alın; üzerine hafif kuru kekik serpin.",
+                "Siyah zeytinleri ve kabuksuz ceviz içlerini yanlarına yerleştirin.",
+                "Peynir ve sebzelerin üzerine 1 tatlı kaşığı sızma zeytinyağı gezdirip çavdar ekmeğiyle taze tüketin."
             )
         ),
         Recipe(
@@ -223,9 +226,10 @@ object RecipeCatalog {
                 ing("Zeytinyağı", 10.0, "ml", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true)
             ),
             steps = listOf(
-                "Zeytinyağında kapya biber ve dilimlenmiş mantarları 4 dakika soteleyin.",
-                "Ufalanmış tofuyu tavaya alıp zerdeçal, toz biber ve tuzla karıştırarak 5 dakika pişirin.",
-                "Tam tahıllı kızarmış ekmek dilimleriyle sıcak servis edin."
+                "Tofunun fazla suyunu kağıt havluyla hafifçe bastırıp elinizle menemen dokusunda küçük parçalara ufalayın.",
+                "Tavada zeytinyağını orta ateşte ısıtın; küp kapya biber ve dilimli mantarları suyunu salıp çekene dek 4 dakika soteleyin.",
+                "Ufalanmış tofuyu, zerdeçal, toz kırmızı biber ve tuzu tavaya ekleyip baharatlar eşit sararana kadar 5 dakika karıştırarak pişirin.",
+                "Kızarmış tam tahıllı ekmek dilimleriyle birlikte sıcak servis edin."
             )
         ),
         Recipe(
@@ -257,9 +261,10 @@ object RecipeCatalog {
                 ing("Tuz & Karabiber", 2.0, "g", "1/2 çay kaşığı tuz, 1 tutam karabiber", ShoppingCategory.BAHARAT_SOS, 1.0, pantry = true)
             ),
             steps = listOf(
-                "Küçük fırın kabını yağlayıp doğranmış ıspanakları tabana yayın.",
-                "Çırpılmış yumurtayı tuz ve karabiberle tatlandırıp ıspanakların üzerine dökün.",
-                "Rendelenmiş kaşar peynirini ekleyip Airfryer'da 175°C'de 10 dakika pişirin."
+                "Airfryer sepetine sığan ısıya dayanıklı küçük fırın kabını çok az yağlayın ve doğranmış taze ıspanakları tabanına yerleştirin.",
+                "Bir kasede 3 yumurtayı tuz ve karabiberle köpürene dek çırpın, rendelenmiş kaşar peynirinin yarısını içine katın.",
+                "Karışımı ıspanakların üzerine döküp kalan peyniri üste serpin; Airfryer'da 175°C'de 10-12 dakika üzeri kızarıp ortası sabitlenene dek pişirin.",
+                "2 dakika dinlendirip dilimleyerek tam buğday ekmeği eşliğinde sıcak servis yapın."
             )
         ),
 
@@ -291,8 +296,9 @@ object RecipeCatalog {
                 ing("Çilek veya Elma", 80.0, "g", "1 küçük porsiyon", ShoppingCategory.SEBZE_MEYVE, 7.0)
             ),
             steps = listOf(
-                "Soğuk sade kefiri bardağa alın.",
-                "Yanında taze meyve ve çiğ badem ile soğuk tüketin."
+                "Buzdolabında soğumuş sade kefiri çalkalayıp geniş bir bardağa veya kupa doldurun.",
+                "Taze çilek veya elmayı yıkayıp küçük küplere doğrayın.",
+                "Kefirin yanına veya üzerine meyveleri ve çiğ bademleri yerleştirip bekletmeden soğuk tüketin."
             )
         ),
         Recipe(
@@ -322,8 +328,10 @@ object RecipeCatalog {
                 ing("Ham Kakao", 5.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 4.0)
             ),
             steps = listOf(
-                "Sıcak suda 5 dakika yumuşatılmış hurmaları, fındığı ve kakaoyu rondodan geçirin.",
-                "Elde ettiğiniz hamuru 3 küçük top haline getirip soğuk servis edin."
+                "Çekirdeği çıkarılmış Medine hurmalarını ılık suda 5 dakika bekletip süzdürün.",
+                "Yumuşayan hurmaları, kavrulmuş fındığı ve ham kakaoyu rondo haznesine alıp yapışkan hamur kıvamına gelene kadar 30 saniye çekin.",
+                "Karışımdan ceviz büyüklüğünde parçalar koparıp avuç içinde yuvarlayarak 3 enerji topu hazırlayın.",
+                "Dilerseniz dışını az kakaoya bulayıp buzdolabında 10 dakika soğuttuktan sonra servis edin."
             )
         ),
         Recipe(
@@ -353,8 +361,9 @@ object RecipeCatalog {
                 ing("Çiçek Balı", 10.0, "g", "1 tatlı kaşığı", ShoppingCategory.TATLILAR_ATISTIRMALIK, 7.0)
             ),
             steps = listOf(
-                "Süzme yoğurdu küçük kaseye alın.",
-                "Üzerine granola ve balı gezdirip hemen tüketin."
+                "Soğuk süzme yoğurdu küçük cam kaseye alıp kaşık sırtıyla pürüzsüz hale getirin.",
+                "Üzerine yulaflı çıtır granolayı eşit şekilde serpin.",
+                "Çiçek balını ince bir şerit halinde gezdirip granolalar yumuşamadan hemen soğuk tüketin."
             )
         ),
         Recipe(
@@ -384,8 +393,9 @@ object RecipeCatalog {
                 ing("Domates", 40.0, "g", "2 ince dilim", ShoppingCategory.SEBZE_MEYVE, 4.0)
             ),
             steps = listOf(
-                "Ekmek arasına kaşar peyniri ve ince domates dilimlerini yerleştirin.",
-                "Isınmış tost makinesinde peynir eriyene kadar 4 dakika bastırın."
+                "Tost makinesini orta sıcaklığa getirip 2 dakika ön ısıtma yapın.",
+                "Ekmek dilimlerinin arasına ince kesilmiş kaşar peyniri, domates dilimleri ve bir tutam kuru fesleğen yerleştirin.",
+                "Ekmek yüzeyi çıtırlaşıp peynir tamamen eriyene kadar makinede 4 dakika bastırın ve ikiye kesip sıcak servis edin."
             )
         ),
         Recipe(
@@ -417,9 +427,10 @@ object RecipeCatalog {
                 ing("Kuru Nane & Kimyon", 2.0, "g", "1/2 çay kaşığı nane, 1/2 çay kaşığı kimyon", ShoppingCategory.BAHARAT_SOS, 1.0, pantry = true)
             ),
             steps = listOf(
-                "Soğanı zeytinyağında kavurup salçayı ekleyin.",
-                "Yıkanmış kırmızı mercimeği ve sıcak suyu ekleyip 15 dakika haşlayın.",
-                "Rondo/blender ile pürüzsüz hale getirip nane ve kimyon ile sıcak servis edin."
+                "Küçük tencerede doğranmış soğanı zeytinyağında 2 dakika soteleyin; domates salçasını ekleyip kokusu çıkana kadar kavurun.",
+                "Bol suda yıkanmış kırmızı mercimeği, kimyonu ve 1.5 su bardağı sıcak suyu ekleyip kısık ateşte 14 dakika mercimekler tamamen açılana dek pişirin.",
+                "Ocaktan alıp el blenderı veya rondo ile ipeksi kıvam alana kadar pürüzsüzleştirin.",
+                "Kupa veya kaseye alıp üzerine kuru nane ve birkaç damla limon sıkıp sıcak servis edin."
             )
         ),
 
@@ -678,9 +689,10 @@ object RecipeCatalog {
                 ing("Tuz & Toz Kırmızı Biber", 4.0, "g", "1 çay kaşığı tuz, 1 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true)
             ),
             steps = listOf(
-                "Düdüklü tencerede soğan ve kuşbaşı eti 4 dakika kavurun, 1 yemek kaşığı domates salçası ve toz biberi ekleyin.",
-                "Nohutları ve üzerini 2 parmak geçecek sıcak suyu ekleyip kapağını kapatın, düdük öttükten sonra 20 dakika pişirin.",
-                "Ayrı tavada tereyağında pirinci kavurup sıcak su ve tuzla 12 dakika demlendirerek pilavı hazırlayın."
+                "Düdüklü tencerede yemeklik doğranmış soğan ve kuşbaşı dana etini 4 dakika yüksek ateşte soteleyin.",
+                "1 yemek kaşığı domates salçası ve toz kırmızı biberi ekleyip 1 dakika kavurun.",
+                "Önceden ıslatılmış nohutları ve üzerini 2 parmak geçecek sıcak suyu katıp kapağı kilitleyin, düdük öttükten sonra kısık ateşte 20 dakika pişirin.",
+                "Ayrı pilav tavasında tereyağında pirinci şeffaflaşana dek kavurup sıcak su ve tuzla 12 dakika demleyin; birlikte sıcak servis edin."
             )
         ),
         Recipe(
@@ -712,9 +724,10 @@ object RecipeCatalog {
                 ing("Zeytinyağı", 15.0, "ml", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 8.0, pantry = true)
             ),
             steps = listOf(
-                "Maydanoz, sarımsak, limon suyu, pul biber, tuz ve zeytinyağını rondodan geçirerek chimichurri sosu hazırlayın.",
-                "Izgara tavada eti her yüzü 3-4 dakika olacak şekilde mühürleyip dinlendirin.",
-                "Haşlanmış bulgur/kinoa üzerine dilimlenmiş eti koyup chimichurri sosu gezdirin."
+                "Taze maydanoz, sarımsak, limon suyu, pul biber, tuz ve zeytinyağını rondodan geçirerek canlı yeşil chimichurri sosu hazırlayın.",
+                "İri bulgur veya kinoayı 1.5 katı sıcak suda 12 dakika haşlayıp suyunu çektirin.",
+                "Döküm ızgara tavayı iyice ısıtın, eti tuz-karabiberle ovup her yüzünü 3-4 dakika mühürleyin ve 2 dakika tahta üzerinde dinlendirin.",
+                "Kaseye pilavı yayın, üzerine verev dilimlediğiniz eti yerleştirip bol chimichurri sosu gezdirerek servis yapın."
             )
         ),
         Recipe(
@@ -741,14 +754,16 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("İnce Doğranmış Dana Biftek", 150.0, "g", "150 g minik kuşbaşı", ShoppingCategory.ET_PROTEIN, 88.0),
                 ing("İnce Lavaş Ekmeği", 80.0, "g", "2 adet", ShoppingCategory.EKMEK_UNLU, 10.0),
-                ing("Domates & Kuru Soğan", 120.0, "g", "1 domates + 1/2 soğan", ShoppingCategory.SEBZE_MEYVE, 8.0),
+                ing("Domates", 80.0, "g", "1 adet küp doğranmış", ShoppingCategory.SEBZE_MEYVE, 5.0),
+                ing("Kuru Soğan", 40.0, "g", "1/2 adet piyazlık", ShoppingCategory.SEBZE_MEYVE, 3.0),
                 ing("Toz Kırmızı Biber, Pul Biber & Sumak", 6.0, "g", "1.5 çay kaşığı toz biber, 1/2 çay kaşığı pul biber, 1 çay kaşığı sumak", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true),
                 ing("Ayçiçek Yağı", 12.0, "ml", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Tavada etleri suyunu çekene kadar pişirin, ardından yağ, bol toz kırmızı biber, pul biber ve tuz ekleyin.",
-                "Azar azar sıcak su serperek etin yumuşak ve soslu kalmasını sağlayın.",
-                "Sumaklı piyazlık soğan ve küp domatesi lavaşa ekleyip etlerle dürüm yapın."
+                "Kuru soğanı ince piyazlık doğrayıp sumak ve tuzla elinizle ovarak acılığını alın.",
+                "Geniş saç/çelik tavada minik etleri önce yağsız 4 dakika kendi suyunu salıp çekene kadar soteleyin.",
+                "Ayçiçek yağı, bol toz kırmızı biber, acı pul biber ve 2-3 yemek kaşığı sıcak suyu azar azar ekleyip etin yumuşak ve soslu kalmasını sağlayın.",
+                "Lavaşları tavanın biberli sosuna hafifçe bastırıp ısıtın; et, sumaklı soğan ve küp domatesi ekleyip sıkıca dürüm yapın."
             )
         ),
 
@@ -777,12 +792,15 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Somon Fileto", 170.0, "g", "170 g dilim", ShoppingCategory.ET_PROTEIN, 125.0),
                 ing("Bebek Patates", 160.0, "g", "4-5 adet ikiye bölünmüş", ShoppingCategory.SEBZE_MEYVE, 10.0),
-                ing("Limon & Dereotu", 30.0, "g", "1/2 limon + birkaç dal dereotu", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Limon", 30.0, "g", "1/2 adet ince dilimli", ShoppingCategory.SEBZE_MEYVE, 3.0),
+                ing("Dereotu", 10.0, "g", "3-4 dal taze", ShoppingCategory.SEBZE_MEYVE, 3.0),
                 ing("Zeytinyağı, Tuz & Sarımsak", 12.0, "ml", "1 yemek kaşığı yağ, 1/2 çay kaşığı tuz", ShoppingCategory.BAHARAT_SOS, 7.0, pantry = true)
             ),
             steps = listOf(
-                "Bebek patatesleri zeytinyağı ve tuzla ovup 200°C fırında 12 dakika ön pişirme yapın.",
-                "Somon filetoyu sarımsak, limon dilimleri ve dereotuyla tepsiye ekleyip 13 dakika daha fırınlayın."
+                "Fırını 200°C'ye ısıtın; ikiye böldüğünüz bebek patatesleri zeytinyağı ve tuzla harmanlayıp tepsiye yayın.",
+                "Patatesleri fırında 12 dakika ön pişirme yapıp kenarlarının hafif çıtırlaşmasını sağlayın.",
+                "Somon filetoyu sarımsak, tuz ve zeytinyağı ile ovup tepsinin ortasına yerleştirin, üzerine ince limon dilimleri koyun.",
+                "13 dakika daha birlikte fırınlayıp taze kıyılmış dereotu serperek sıcak servis edin."
             )
         ),
         Recipe(
@@ -814,8 +832,10 @@ object RecipeCatalog {
                 ing("Limon Suyu & Kimyon", 10.0, "ml", "1 yemek kaşığı limon, 1/2 çay kaşığı kimyon", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Süzülmüş ton balığını mısır, siyah fasulye, doğranmış kırmızı soğan ve roka ile kasede buluşturun.",
-                "Limon suyu, kimyon ve tuzla tatlandırıp tam buğday ekmekle soğuk servis edin."
+                "Süzülmüş zeytinyağlı ton balığını geniş kasede mısır ve siyah fasulyeyle buluşturun.",
+                "İnce doğranmış kırmızı soğanı ve iri kıyılmış taze rokayı kaseye ilave edin.",
+                "Ayrı küçük kapta limon suyu, kimyon ve tuzu çırpıp salata üzerine gezdirin.",
+                "Tam buğday kraker veya kızarmış tam buğday ekmek eşliğinde bekletmeden soğuk servis yapın."
             )
         ),
         Recipe(
@@ -843,13 +863,15 @@ object RecipeCatalog {
                 ing("Spagetti veya Fusilli Makarna", 90.0, "g", "1 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 10.0),
                 ing("Ton Balığı", 140.0, "g", "1 kutu", ShoppingCategory.ET_PROTEIN, 52.0),
                 ing("Domates Salçası", 15.0, "g", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true),
-                ing("Çeri Domates & Zeytin", 80.0, "g", "5 çeri domates + 5 zeytin", ShoppingCategory.SEBZE_MEYVE, 9.0),
-                ing("Sarımsak, Tuz & Pul Biber", 4.0, "g", "1 diş sarımsak, 1/2 çay kaşığı pul biber", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
+                ing("Çeri Domates", 55.0, "g", "5 adet ikiye bölünmüş", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Siyah Zeytin", 25.0, "g", "5-6 adet doğranmış", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Sarımsak, Tuz & Pul Biber", 4.0, "g", "1 diş sarımsak, 1/2 çay kaşığı pul biber", ShoppingCategory.BAHARAT_SOS, 2.0, pantry = true)
             ),
             steps = listOf(
-                "Makarnayı tuzlu suda haşlayın.",
-                "Tavada sarımsak ve domates salçasını 1 dakika kavurup çeri domatesleri ekleyin.",
-                "Ton balığı, zeytin ve haşlanmış makarnayı ekleyip karıştırarak sıcak servis edin."
+                "Tuzlu kaynar suda makarnayı 9 dakika diri kıvamda haşlayıp suyundan 3 yemek kaşığı ayırın.",
+                "Tavada sarımsak ve 1 yemek kaşığı domates salçasını 1 dakika kavurup ikiye bölünmüş çeri domatesleri ekleyin.",
+                "Süzülmüş ton balığı ve doğranmış zeytini ilave edip 2 dakika kısık ateşte sosla harmanlayın.",
+                "Haşlanmış makarna ile ayırdığınız makarna suyunu tavaya ekleyip pul biberle sıcak servis edin."
             )
         ),
 
@@ -915,14 +937,16 @@ object RecipeCatalog {
                 ing("Tam Buğday Spagetti", 90.0, "g", "1 porsiyon", ShoppingCategory.BAKLIYAT_MAKARNA, 14.0),
                 ing("Kırmızı veya Yeşil Mercimek", 65.0, "g", "4 yemek kaşığı", ShoppingCategory.BAKLIYAT_MAKARNA, 8.0),
                 ing("Domates Salçası", 25.0, "g", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 5.0, pantry = true),
-                ing("Kuru Soğan & Havuç", 100.0, "g", "1/2 soğan + 1/2 havuç rendesi", ShoppingCategory.SEBZE_MEYVE, 8.0),
+                ing("Kuru Soğan", 50.0, "g", "1/2 adet ince doğranmış", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Havuç", 50.0, "g", "1/2 adet rendelenmiş", ShoppingCategory.SEBZE_MEYVE, 4.0),
                 ing("Zeytinyağı", 12.0, "ml", "1 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 6.0, pantry = true),
                 ing("Kekik, Tuz & Toz Kırmızı Biber", 5.0, "g", "1 çay kaşığı kekik, 1 çay kaşığı tuz, 1 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 7.0, pantry = true)
             ),
             steps = listOf(
-                "Soğan ve rendelenmiş havucu zeytinyağında 4 dakika kavurun.",
-                "1.5 yemek kaşığı domates salçası, toz kırmızı biber ve yıkanmış mercimeği ekleyip 1.5 su bardağı sıcak suyla 14 dakika pişirin.",
-                "Bu sırada tam buğday spagettiyi haşlayın, yoğunlaşan mercimek bolonez sosla harmanlayıp sıcak servis edin."
+                "Tavada zeytinyağını ısıtıp ince yemeklik doğranmış soğan ve rendelenmiş havucu 4 dakika yumuşayana kadar soteleyin.",
+                "1.5 yemek kaşığı domates salçasını ve toz kırmızı biberi ekleyip 1 dakika kokusu çıkana kadar kavurun.",
+                "Yıkanmış mercimeği, kekik, tuz ve 1.5 su bardağı sıcak suyu ilave edip kısık ateşte 14 dakika koyu sos kıvamına gelene kadar pişirin.",
+                "Bu sırada haşladığınız tam buğday spagetti ile mercimek bolonez sosu birleştirip sıcak servis edin."
             )
         ),
         Recipe(
@@ -949,14 +973,16 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Haşlanmış Siyah Fasulye / Barbunya", 120.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 14.0),
                 ing("Basmati Pirinç", 75.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 12.0),
-                ing("Mısır & Domates", 100.0, "g", "3 yemek kaşığı mısır + 1 domates", ShoppingCategory.SEBZE_MEYVE, 12.0),
+                ing("Haşlanmış Mısır", 50.0, "g", "3 yemek kaşığı", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Domates", 70.0, "g", "1 adet küp doğranmış", ShoppingCategory.SEBZE_MEYVE, 6.0),
                 ing("Avokado", 60.0, "g", "1/2 adet dilimli", ShoppingCategory.SEBZE_MEYVE, 20.0),
                 ing("Kimyon, Pul Biber & Limon", 6.0, "g", "1 çay kaşığı kimyon, 1/2 çay kaşığı pul biber", ShoppingCategory.BAHARAT_SOS, 6.0, pantry = true)
             ),
             steps = listOf(
-                "Basmati pirinci haşlayıp soğumaya bırakın, içine limon suyu katın.",
-                "Kaseye pirinç, siyah fasulye, mısır, küp domates ve avokado dilimlerini yerleştirin.",
-                "Kimyon, pul biber ve zeytinyağı gezdirip ılık veya soğuk tüketin."
+                "Basmati pirinci yıkayıp sıcak suyla 12 dakika haşlayın; süzüp soğumaya alırken limon suyu katın.",
+                "Domatesleri minik küpler halinde doğrayıp kimyon, tuz ve pul biberle taze salsa hazırlayın.",
+                "Avokadoyu dilimleyin, siyah fasulye ve mısırı süzüp suyunu kurutun.",
+                "Geniş kaseye önce soğumuş limonlu pirinç, üzerine fasulye, mısır, domates salsa ve avokadoyu dizerek soğuk tüketin."
             )
         ),
         Recipe(
@@ -983,13 +1009,15 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Hellim Peyniri", 120.0, "g", "4 kalın dilim", ShoppingCategory.SUT_URUNLERI, 46.0),
                 ing("Bebek Patates", 180.0, "g", "5 adet doğranmış", ShoppingCategory.SEBZE_MEYVE, 11.0),
-                ing("Kapya Biber & Roka", 90.0, "g", "1/2 kapya + 1 avuç roka", ShoppingCategory.SEBZE_MEYVE, 11.0),
+                ing("Kapya Biber", 55.0, "g", "1/2 adet iri doğranmış", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Roka & Yeşillik", 35.0, "g", "1 avuç taze roka", ShoppingCategory.SEBZE_MEYVE, 5.0),
                 ing("Zeytinyağı, Kekik & Toz Biber", 12.0, "ml", "1 yemek kaşığı yağ, 1 çay kaşığı kekik", ShoppingCategory.BAHARAT_SOS, 8.0, pantry = true)
             ),
             steps = listOf(
-                "Patatesleri zeytinyağı, kekik ve toz biberle harmanlayıp Airfryer'da 195°C'de 12 dakika pişirin.",
-                "Dilimlenmiş hellimleri ve kapya biberleri ekleyip 6 dakika daha kızartın.",
-                "Taze roka üzerine alıp sıcak servis edin."
+                "Bebek patatesleri ikiye bölüp zeytinyağı, kekik, toz kırmızı biber ve tuzla harmanlayın.",
+                "Airfryer sepetine patatesleri koyup 195°C'de 12 dakika kızartmaya başlayın.",
+                "Sepeti açıp kalın dilim hellim peynirlerini ve iri doğranmış kapya biberleri yanına yerleştirin; 6 dakika daha peynirler altın rengi alana kadar pişirin.",
+                "Servis tabağının tabanına taze roka serip sıcak hellim, biber ve patatesleri üzerine alarak servis edin."
             )
         ),
         Recipe(
@@ -1056,9 +1084,10 @@ object RecipeCatalog {
                 ing("Zerdeçal, Toz Biber & Zeytinyağı", 15.0, "ml", "1 yemek kaşığı yağ, 1 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 9.0, pantry = true)
             ),
             steps = listOf(
-                "Karnabahar ve nohutları zeytinyağı, zerdeçal, toz biber ve tuzla harmanlayıp 200°C fırında 22 dakika közleyin.",
-                "Tahini limon suyu ve 2 yemek kaşığı ılık suyla çırparak krema kıvamına getirin.",
-                "Köz sebzelerin üzerine tahin sosu gezdirip sıcak servis edin."
+                "Karnabahar çiçeklerini küçük lokmalar halinde ayırın, haşlanmış nohutlarla birlikte tepsiye alın.",
+                "Zeytinyağı, zerdeçal, toz kırmızı biber ve tuzla iyice harmanlayıp 200°C fırında 22 dakika kenarları karamelize olana kadar közleyin.",
+                "Küçük kasede tahin, limon suyu ve 2 yemek kaşığı ılık suyu pürüzsüz krema kıvamı alana kadar çırpın.",
+                "Sıcak fırınlanmış karnabahar ve nohutları kaseye alıp tahinli sosu gezdirerek servis edin."
             )
         ),
         Recipe(
@@ -1084,14 +1113,16 @@ object RecipeCatalog {
             estimatedCostPerPersonTl = 84.0,
             ingredients = listOf(
                 ing("Tavuk Göğsü", 200.0, "g", "200 g şerit doğranmış", ShoppingCategory.ET_PROTEIN, 54.0),
-                ing("Yeşil Kabak & Mantar", 180.0, "g", "1 kabak + 4 mantar", ShoppingCategory.SEBZE_MEYVE, 16.0),
+                ing("Yeşil Kabak", 120.0, "g", "1 adet yarım ay doğranmış", ShoppingCategory.SEBZE_MEYVE, 8.0),
+                ing("Kültür Mantarı", 70.0, "g", "4 adet dilimli", ShoppingCategory.SEBZE_MEYVE, 8.0),
                 ing("Süzme Yoğurt", 80.0, "g", "3 yemek kaşığı", ShoppingCategory.SUT_URUNLERI, 9.0),
                 ing("Zeytinyağı, Kekik & Sarımsak", 10.0, "ml", "1 yemek kaşığı yağ, 1 çay kaşığı kekik", ShoppingCategory.BAHARAT_SOS, 5.0, pantry = true)
             ),
             steps = listOf(
-                "Tavukları zeytinyağında yüksek ateşte 5 dakika soteleyin.",
-                "Dilimlenmiş kabak, mantar, sarımsak, kekik ve tuzu ekleyip 6 dakika daha pişirin.",
-                "Yanında süzme yoğurtla sıcak servis yapın."
+                "Geniş tavada zeytinyağını orta-yüksek ateşte ısıtıp ince şerit tavukları rengi beyazlaşıp hafif kızarana kadar 5 dakika soteleyin.",
+                "Yarım ay doğranmış kabak, dilimlenmiş mantar ve ezilmiş sarımsağı tavaya ilave edin.",
+                "Kekik ve tuz ekleyerek sebzeler hafif diriliğini koruyacak şekilde 6 dakika yüksek ateşte çevirin.",
+                "Tabağa aldıktan sonra yanına soğuk süzme yoğurt ekleyerek sıcak-soğuk dengesiyle servis edin."
             )
         ),
         Recipe(
@@ -1119,11 +1150,14 @@ object RecipeCatalog {
                 ing("Panini veya Ciabatta Ekmeği", 90.0, "g", "1 adet yarım", ShoppingCategory.EKMEK_UNLU, 14.0),
                 ing("Izgara Tavuk Dilimleri", 150.0, "g", "150 g ince fileto", ShoppingCategory.ET_PROTEIN, 42.0),
                 ing("Taze Kaşar veya Mozzarella", 45.0, "g", "3 dilim", ShoppingCategory.SUT_URUNLERI, 18.0),
-                ing("Domates & Pesto/Fesleğen Sos", 60.0, "g", "3 dilim domates + 1 tatlı kaşığı fesleğen sos", ShoppingCategory.SEBZE_MEYVE, 12.0)
+                ing("Domates", 50.0, "g", "3 ince dilim", ShoppingCategory.SEBZE_MEYVE, 6.0),
+                ing("Fesleğen Pesto & Zeytinyağı", 15.0, "g", "1 tatlı kaşığı", ShoppingCategory.BAHARAT_SOS, 6.0)
             ),
             steps = listOf(
-                "Tavuk filetoları tost makinesinin ızgarasında 6 dakika pişirin.",
-                "Ekmeğin içine peynir, sıcak tavuk, domates ve fesleğen sosu ekleyip tost makinesinde 4 dakika bastırın."
+                "Tost makinesini ısıtıp yağlı kağıt arasında ince tavuk göğsü filetoları tuz-karabiberle 6 dakika izli pişirin.",
+                "Panini ekmeğini boylamasına ikiye kesip alt tabanına fesleğen pesto sosunu sürün.",
+                "Sıcak tavuk dilimlerini, ince kesilmiş domatesi ve kaşar/mozzarella dilimlerini sırayla yerleştirin.",
+                "Makinede 4 dakika peynir tamamen eriyip ekmek dışı çıtır çizgiler alana kadar bastırın; verev kesip servis edin."
             )
         ),
         Recipe(
@@ -1150,13 +1184,15 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Büyük Boy Kumpir Patates", 280.0, "g", "1 adet büyük", ShoppingCategory.SEBZE_MEYVE, 14.0),
                 ing("Kaşar Peyniri", 50.0, "g", "3 yemek kaşığı rendelenmiş", ShoppingCategory.SUT_URUNLERI, 20.0),
-                ing("Haşlanmış Mısır & Siyah Zeytin", 60.0, "g", "2 yemek kaşığı mısır + 6 zeytin", ShoppingCategory.SEBZE_MEYVE, 10.0),
-                ing("Tereyağı & Tuz", 10.0, "g", "1 tatlı kaşığı tereyağı, 1/2 çay kaşığı tuz", ShoppingCategory.SUT_URUNLERI, 8.0)
+                ing("Haşlanmış Mısır", 40.0, "g", "2 yemek kaşığı", ShoppingCategory.SEBZE_MEYVE, 5.0),
+                ing("Siyah Zeytin", 20.0, "g", "6 adet doğranmış", ShoppingCategory.SEBZE_MEYVE, 5.0),
+                ing("Tereyağı", 10.0, "g", "1 tatlı kaşığı", ShoppingCategory.SUT_URUNLERI, 8.0)
             ),
             steps = listOf(
-                "Patatesi yıkayıp birkaç yerinden çatalla delin, mikrodalgada yüksek ayarda 8-9 dakika yumuşayana kadar pişirin.",
-                "Ortadan ikiye yarıp içine tereyağı, tuz ve kaşar peynirini ezerek karıştırın.",
-                "Üzerine mısır ve dilim zeytin ekleyip sıcak servis edin."
+                "Büyük boy patatesi fırçalayıp yıkadıktan sonra kurulamadan 5-6 yerinden çatalla derin delikler açın.",
+                "Mikrodalga fırında en yüksek ayarda 8-9 dakika (4. dakikada ters çevirerek) bıçak rahatça batana kadar pişirin.",
+                "Sıcak patatesi ortadan yarıp iç dokusunu çatalla gevşetin; tereyağı, tuz ve rendelenmiş kaşar peynirini ekleyip eriyene kadar harmanlayın.",
+                "Üzerine mısır taneleri ve çekirdeksiz siyah zeytin ekleyip sıcak kaşıkla servis edin."
             )
         ),
         Recipe(
@@ -1184,13 +1220,15 @@ object RecipeCatalog {
                 ing("Haşlanmış Nohut", 160.0, "g", "1 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 16.0),
                 ing("Tahin", 25.0, "g", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 14.0),
                 ing("Tam Buğday Lavaş", 60.0, "g", "1 adet", ShoppingCategory.EKMEK_UNLU, 8.0),
-                ing("Salatalık, Maydanoz & Limon", 90.0, "g", "1 salatalık + 1/2 limon", ShoppingCategory.SEBZE_MEYVE, 7.0),
+                ing("Salatalık", 70.0, "g", "1 küçük salatalık", ShoppingCategory.SEBZE_MEYVE, 5.0),
+                ing("Limon", 25.0, "g", "1/2 limon suyu", ShoppingCategory.SEBZE_MEYVE, 2.0),
                 ing("Kimyon, Toz Kırmızı Biber & Sarımsak", 4.0, "g", "1/2 çay kaşığı kimyon, 1/2 çay kaşığı toz biber", ShoppingCategory.BAHARAT_SOS, 3.0, pantry = true)
             ),
             steps = listOf(
-                "Haşlanmış nohudun dörtte üçünü tahin, limon suyu, sarımsak, kimyon ve 2 yemek kaşığı suyla rondoda pürüzsüz humus yapın.",
-                "Tabağa humusu yayıp kalan nohutları, doğranmış salatalık ve maydanozu ekleyin, toz biber serpin.",
-                "Tam buğday lavaş dilimleriyle soğuk servis edin."
+                "Haşlanmış nohutların dörtte üçünü tahin, limon suyu, sarımsak, kimyon ve 2 yemek kaşığı soğuk suyla rondoda 45 saniye çekip pürüzsüz humus hazırlayın.",
+                "Kıvam hala yoğunsa 1 yemek kaşığı daha su ekleyip son bir tur karıştırın.",
+                "Servis tabağına humusu kaşığın tersiyle çukur açarak yayın; kalan bütün nohutlar, küp salatalık ve maydanozu ortasına koyun.",
+                "Üzerine toz kırmızı biberli zeytinyağı gezdirip üçgen kesilmiş lavaşlarla soğuk servis edin."
             )
         ),
         Recipe(
@@ -1217,13 +1255,15 @@ object RecipeCatalog {
             ingredients = listOf(
                 ing("Somon Fileto", 170.0, "g", "170 g", ShoppingCategory.ET_PROTEIN, 125.0),
                 ing("Yasemin Pirinç", 70.0, "g", "1/2 su bardağı", ShoppingCategory.BAKLIYAT_MAKARNA, 11.0),
-                ing("Salatalık & Yeşil Soğan", 80.0, "g", "1/2 salatalık + 2 dal soğan", ShoppingCategory.SEBZE_MEYVE, 7.0),
+                ing("Salatalık", 60.0, "g", "1/2 salatalık ince dilimli", ShoppingCategory.SEBZE_MEYVE, 4.0),
+                ing("Yeşil Soğan", 20.0, "g", "2 dal ince kıyılmış", ShoppingCategory.SEBZE_MEYVE, 3.0),
                 ing("Soya Sosu, Bal & Susam", 20.0, "g", "1 yemek kaşığı soya, 1 tatlı kaşığı bal, 1 tatlı kaşığı susam", ShoppingCategory.BAHARAT_SOS, 6.0)
             ),
             steps = listOf(
-                "Pirinci haşlayıp kaseye alın.",
-                "Somonu ızgara tavada 4 dakika pişirip son dakika soya ve bal sosunu üzerine gezdirin.",
-                "Pirinç üzerine somon, salatalık, yeşil soğan ve susam ekleyip servis edin."
+                "Yasemin pirinci nişastası gidinceye dek yıkayıp 12 dakika kısık ateşte demleyerek pişirin.",
+                "Döküm ızgara tavayı orta-yüksek ateşte ısıtın; somon filetoyu deri tarafı alta gelecek şekilde 4 dakika, diğer yüzünü 3 dakika pişirin.",
+                "Son 1 dakikada soya sosu ve bal karışımını somonun üzerine gezdirip karamelize bir parlaklık verin.",
+                "Kaseye sıcak yasemin pilavını alıp somonu yerleştirin; ince salatalık, yeşil soğan ve kavrulmuş susam serperek servis edin."
             )
         ),
         Recipe(
@@ -1249,15 +1289,17 @@ object RecipeCatalog {
             estimatedCostPerPersonTl = 116.0,
             ingredients = listOf(
                 ing("Dana Kıyma", 160.0, "g", "160 g", ShoppingCategory.ET_PROTEIN, 86.0),
-                ing("Patlıcan & Kapya Biber", 180.0, "g", "1 patlıcan + 1 kapya", ShoppingCategory.SEBZE_MEYVE, 16.0),
+                ing("Patlıcan", 120.0, "g", "1 adet küp doğranmış", ShoppingCategory.SEBZE_MEYVE, 9.0),
+                ing("Kapya Biber", 60.0, "g", "1 adet küp doğranmış", ShoppingCategory.SEBZE_MEYVE, 7.0),
                 ing("Domates Salçası", 20.0, "g", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true),
                 ing("İsot, Pul Biber, Tuz & Sarımsak", 6.0, "g", "1 çay kaşığı isot, 1 çay kaşığı tuz, 1 diş sarımsak", ShoppingCategory.BAHARAT_SOS, 4.0, pantry = true),
                 ing("Zeytinyağı", 15.0, "ml", "1.5 yemek kaşığı", ShoppingCategory.BAHARAT_SOS, 6.0, pantry = true)
             ),
             steps = listOf(
-                "Kıymayı tuz, karabiber ve isotla yoğurup fındık büyüklüğünde köfteler hazırlayın.",
-                "Tencerede zeytinyağı ile köfteleri ve küp doğranmış patlıcan-biberi kavurun.",
-                "1.5 yemek kaşığı domates salçası ve yarım su bardağı sıcak su ekleyip kısık ateşte 15 dakika pişirin."
+                "Dana kıymayı tuz, karabiber ve yarım çay kaşığı isotla 3 dakika yoğurup fındık büyüklüğünde minik köfteler yuvarlayın.",
+                "Alacalı soyulmuş küp patlıcan ve kapya biberleri derin tencerede zeytinyağı ile yüksek ateşte 5 dakika soteleyip kenara alın.",
+                "Aynı tencerede köfteleri 4 dakika mühürleyin; 1.5 yemek kaşığı domates salçası, ezilmiş sarımsak ve kalan isotu katıp 1 dakika kavurun.",
+                "Sotelenmiş sebzeleri ve yarım su bardağı sıcak suyu tencereye ekleyip kapağı kapalı kısık ateşte 15 dakika özdeşleştirerek sıcak servis edin."
             )
         )
     )
