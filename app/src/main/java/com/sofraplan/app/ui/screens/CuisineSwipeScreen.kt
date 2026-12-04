@@ -102,7 +102,8 @@ fun CuisineSwipeScreen(
     onUndo: () -> Unit,
     onResetDeck: () -> Unit,
     onBack: () -> Unit,
-    onNext: () -> Unit
+    onNext: () -> Unit,
+    onReturnToPlan: (() -> Unit)? = null
 ) {
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
@@ -127,7 +128,8 @@ fun CuisineSwipeScreen(
             } else {
                 "İstemediğini sola, beğendiğini sağa kaydır."
             },
-            onBack = onBack
+            onBack = onBack,
+            onReturnToPlan = onReturnToPlan
         )
 
         if (remaining.isNotEmpty()) {
