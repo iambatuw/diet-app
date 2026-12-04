@@ -27,7 +27,10 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.LocalDate
+import kotlin.math.abs
 
 data class SwapPickerState(
     val dayIndex: Int,
@@ -57,14 +60,18 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(SofraUiState())
     val uiState: StateFlow<SofraUiState> = _uiState.asStateFlow()
 
+    private var pendingPrefsWrites = 0
+    private val prefsSaveMutex = Mutex()
+
     init {
         viewModelScope.launch {
             store.sessionFlow.collect { snapshot ->
                 _uiState.update { state ->
+                    val acceptRemotePrefs = pendingPrefsWrites == 0 && !state.isGeneratingPlan
                     state.copy(
                         isLoading = false,
                         activeAccount = snapshot.activeAccount,
-                        preferences = snapshot.preferences,
+                        preferences = if (acceptRemotePrefs) snapshot.preferences else state.preferences,
                         currentPlan = snapshot.currentPlan
                     )
                 }
@@ -143,10 +150,20 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun updatePrefs(transform: (UserPreferences) -> UserPreferences) {
-        val updated = transform(_uiState.value.preferences)
-        _uiState.update { it.copy(preferences = updated) }
+        lateinit var updated: UserPreferences
+        _uiState.update { state ->
+            updated = transform(state.preferences)
+            state.copy(preferences = updated)
+        }
+        pendingPrefsWrites += 1
         viewModelScope.launch {
-            store.savePreferences(updated)
+            prefsSaveMutex.withLock {
+                try {
+                    store.savePreferences(updated)
+                } finally {
+                    pendingPrefsWrites = (pendingPrefsWrites - 1).coerceAtLeast(0)
+                }
+            }
         }
     }
 
@@ -154,15 +171,21 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
 
     fun updatePersonCount(count: Int) = updatePrefs { prefs ->
         val safeCount = count.coerceIn(1, 10)
-        val suggestedBudget = (safeCount * 1650 * prefs.market.priceMultiplier).toInt()
+        val prevSuggested = (prefs.personCount * 1650 * prefs.market.priceMultiplier).toInt()
             .coerceIn(1200, 10000)
-        prefs.copy(personCount = safeCount, weeklyBudgetTl = suggestedBudget)
+        val newSuggested = (safeCount * 1650 * prefs.market.priceMultiplier).toInt()
+            .coerceIn(1200, 10000)
+        val keepCustomBudget = prefs.weeklyBudgetTl != 3500 && abs(prefs.weeklyBudgetTl - prevSuggested) > 150
+        prefs.copy(
+            personCount = safeCount,
+            weeklyBudgetTl = if (keepCustomBudget) prefs.weeklyBudgetTl else newSuggested
+        )
     }
 
     fun updateHasKids(hasKids: Boolean) = updatePrefs { it.copy(hasKids = hasKids) }
 
     fun updateWeeklyBudget(budgetTl: Int) = updatePrefs {
-        it.copy(weeklyBudgetTl = budgetTl.coerceIn(1000, 12000))
+        it.copy(weeklyBudgetTl = budgetTl.coerceIn(500, 50000))
     }
 
     fun toggleMealSlot(slot: MealSlot) = updatePrefs { prefs ->
@@ -191,28 +214,30 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
         it.copy(dailyProteinMinGrams = proteinGrams.coerceIn(40, 250))
     }
 
+    private fun autoTagsForDiet(diet: DietPreference): Set<ExclusionTag> = when (diet) {
+        DietPreference.VEJETARYEN -> setOf(
+            ExclusionTag.KIRMIZI_ET,
+            ExclusionTag.KUMES,
+            ExclusionTag.DENIZ_URUNLERI
+        )
+        DietPreference.VEGAN -> setOf(
+            ExclusionTag.KIRMIZI_ET,
+            ExclusionTag.KUMES,
+            ExclusionTag.DENIZ_URUNLERI,
+            ExclusionTag.SUT_URUNU,
+            ExclusionTag.YUMURTA
+        )
+        DietPreference.PESKETARYEN -> setOf(
+            ExclusionTag.KIRMIZI_ET,
+            ExclusionTag.KUMES
+        )
+        else -> emptySet()
+    }
+
     fun selectDiet(diet: DietPreference) = updatePrefs { prefs ->
-        val autoExclusions = prefs.excludedTags.toMutableSet()
-        when (diet) {
-            DietPreference.VEJETARYEN -> {
-                autoExclusions.add(ExclusionTag.KIRMIZI_ET)
-                autoExclusions.add(ExclusionTag.KUMES)
-                autoExclusions.add(ExclusionTag.DENIZ_URUNLERI)
-            }
-            DietPreference.VEGAN -> {
-                autoExclusions.add(ExclusionTag.KIRMIZI_ET)
-                autoExclusions.add(ExclusionTag.KUMES)
-                autoExclusions.add(ExclusionTag.DENIZ_URUNLERI)
-                autoExclusions.add(ExclusionTag.SUT_URUNU)
-                autoExclusions.add(ExclusionTag.YUMURTA)
-            }
-            DietPreference.PESKETARYEN -> {
-                autoExclusions.add(ExclusionTag.KIRMIZI_ET)
-                autoExclusions.add(ExclusionTag.KUMES)
-            }
-            else -> Unit
-        }
-        prefs.copy(dietPreference = diet, excludedTags = autoExclusions)
+        val previousAuto = autoTagsForDiet(prefs.dietPreference)
+        val nextExclusions = (prefs.excludedTags - previousAuto) + autoTagsForDiet(diet)
+        prefs.copy(dietPreference = diet, excludedTags = nextExclusions)
     }
 
     fun toggleCarbBase(carbBase: CarbBase) = updatePrefs { prefs ->
@@ -323,8 +348,10 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
                 recentRecipeHistory = updatedHistory
             )
 
-            store.savePreferences(updatedPrefs)
-            store.saveWeeklyPlan(plan)
+            prefsSaveMutex.withLock {
+                store.savePreferences(updatedPrefs)
+                store.saveWeeklyPlan(plan)
+            }
 
             delay(if (reduceMotion) 120L else 380L)
             _uiState.update {
@@ -350,6 +377,12 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
     fun restartOnboarding() {
         updatePrefs { it.copy(onboardingCompleted = false) }
         _uiState.update { it.copy(onboardingStep = 1) }
+    }
+
+    fun cancelOnboardingEdit() {
+        if (_uiState.value.currentPlan != null && !_uiState.value.isGeneratingPlan) {
+            updatePrefs { it.copy(onboardingCompleted = true) }
+        }
     }
 
     // ==================== MAIN APP ACTIONS ====================
