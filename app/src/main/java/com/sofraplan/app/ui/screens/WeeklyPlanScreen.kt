@@ -89,7 +89,8 @@ fun WeeklyPlanScreen(
     onRequestSwap: (Int, PlannedMeal) -> Unit,
     onConfirmSwap: (String) -> Unit,
     onDismissSwap: () -> Unit,
-    onGenerateNewWeek: () -> Unit
+    onGenerateNewWeek: () -> Unit,
+    onEditPreferences: (() -> Unit)? = null
 ) {
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
@@ -350,18 +351,44 @@ fun WeeklyPlanScreen(
                     }
                 }
 
-                items(dayRecipes, key = { it.first.id }) { (plannedMeal, recipe) ->
-                    val fullDateLabel = remember(displayedDay.dateIso) {
-                        LocalDate.parse(displayedDay.dateIso).format(fullDateFormatter)
-                            .replaceFirstChar { it.uppercase(trLocale) }
+                if (dayRecipes.isEmpty()) {
+                    item(key = "empty_day") {
+                        EditorialCard {
+                            Text(
+                                text = "Bu tercihlere uygun öğün bulunamadı",
+                                style = MaterialTheme.typography.titleMedium,
+                                color = palette.inkPrimary
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Diyet, alerjen veya mutfak ekipmanı filtrelerin tüm tarifleri elemiş olabilir.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.inkSecondary
+                            )
+                            if (onEditPreferences != null) {
+                                Spacer(modifier = Modifier.height(12.dp))
+                                SofraSecondaryButton(
+                                    text = "Tercihleri Güncelle",
+                                    onClick = onEditPreferences,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
                     }
-                    MealPlanCard(
-                        plannedMeal = plannedMeal,
-                        recipe = recipe,
-                        canSwap = swapsRemaining > 0,
-                        onViewRecipe = { onOpenRecipe(recipe, fullDateLabel, plannedMeal.slot.displayName) },
-                        onSwapClick = { onRequestSwap(displayedDay.dayIndex, plannedMeal) }
-                    )
+                } else {
+                    items(dayRecipes, key = { it.first.id }) { (plannedMeal, recipe) ->
+                        val fullDateLabel = remember(displayedDay.dateIso) {
+                            LocalDate.parse(displayedDay.dateIso).format(fullDateFormatter)
+                                .replaceFirstChar { it.uppercase(trLocale) }
+                        }
+                        MealPlanCard(
+                            plannedMeal = plannedMeal,
+                            recipe = recipe,
+                            canSwap = swapsRemaining > 0,
+                            onViewRecipe = { onOpenRecipe(recipe, fullDateLabel, plannedMeal.slot.displayName) },
+                            onSwapClick = { onRequestSwap(displayedDay.dayIndex, plannedMeal) }
+                        )
+                    }
                 }
 
                 item(key = "bottom_spacer") {
@@ -397,49 +424,77 @@ fun WeeklyPlanScreen(
                 )
                 Spacer(modifier = Modifier.height(14.dp))
 
-                LazyColumn(
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.height(400.dp)
-                ) {
-                    itemsIndexed(swapPicker.candidates.take(12), key = { _, it -> it.id }) { idx, candidate ->
-                        EditorialCard(
-                            onClick = { onConfirmSwap(candidate.id) },
-                            modifier = Modifier.staggeredReveal(idx, key = candidate.id),
-                            contentPadding = PaddingValues(12.dp)
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                if (swapPicker.candidates.isEmpty()) {
+                    EditorialCard(containerColor = palette.surfaceWell) {
+                        Text(
+                            text = "Alternatif bulunamadı",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = palette.inkPrimary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Seçili diyet, alerjen ve mutfak ekipmanı kurallarına uyan başka bir tarif kalmadı.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.inkSecondary
+                        )
+                    }
+                } else {
+                    LazyColumn(
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.height(400.dp)
+                    ) {
+                        itemsIndexed(swapPicker.candidates.take(12), key = { _, it -> it.id }) { idx, candidate ->
+                            val equipText = if (candidate.requiredEquipment.isEmpty()) {
+                                "Pişirmesiz"
+                            } else {
+                                candidate.requiredEquipment.joinToString(", ") { it.displayName }
+                            }
+                            EditorialCard(
+                                onClick = { onConfirmSwap(candidate.id) },
+                                modifier = Modifier.staggeredReveal(idx, key = candidate.id),
+                                contentPadding = PaddingValues(12.dp)
                             ) {
-                                DishArtwork(
-                                    recipeId = candidate.id,
-                                    title = candidate.title,
-                                    size = 64.dp,
-                                    cornerRadius = 12.dp
-                                )
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = candidate.title,
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = palette.inkPrimary
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    DishArtwork(
+                                        recipeId = candidate.id,
+                                        title = candidate.title,
+                                        size = 64.dp,
+                                        cornerRadius = 12.dp
                                     )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        Text("${candidate.prepMinutes} dk", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkSecondary)
-                                        VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
-                                        Text("${candidate.calories} kcal", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkSecondary)
-                                        VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
-                                        Text("${candidate.proteinGrams} g", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold).monoFigure(), color = palette.sage)
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = candidate.title,
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = palette.inkPrimary
+                                        )
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                                            itemVerticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            Text("${candidate.prepMinutes} dk", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkSecondary)
+                                            VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
+                                            Text("${candidate.calories} kcal", style = MaterialTheme.typography.bodySmall.monoFigure(), color = palette.inkSecondary)
+                                            VerticalDivider(color = palette.borderSubtle, modifier = Modifier.height(12.dp))
+                                            Text("${candidate.proteinGrams} g", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold).monoFigure(), color = palette.sage)
+                                        }
+                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Text(
+                                            text = equipText,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = palette.inkMuted
+                                        )
                                     }
+                                    MetricPill(
+                                        label = "Seç",
+                                        containerColor = palette.primarySoft,
+                                        contentColor = palette.primaryPressed
+                                    )
                                 }
-                                MetricPill(
-                                    label = "Seç",
-                                    containerColor = palette.primarySoft,
-                                    contentColor = palette.primaryPressed
-                                )
                             }
                         }
                     }
@@ -501,30 +556,34 @@ private fun MealPlanCard(
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
             itemVerticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                MetricPill(
-                    label = plannedMeal.slot.displayName,
-                    containerColor = palette.primarySoft,
-                    contentColor = palette.primaryPressed
-                )
-                Text(
-                    text = plannedMeal.slot.timeHint,
-                    style = MaterialTheme.typography.labelMedium.monoFigure(),
-                    color = palette.inkMuted
-                )
-                MetricPill(
-                    label = recipe.temperature.displayName,
-                    containerColor = palette.surfaceWell,
-                    contentColor = palette.inkSecondary
-                )
-            }
+            MetricPill(
+                label = plannedMeal.slot.displayName,
+                containerColor = palette.primarySoft,
+                contentColor = palette.primaryPressed
+            )
+            Text(
+                text = plannedMeal.slot.timeHint,
+                style = MaterialTheme.typography.labelMedium.monoFigure(),
+                color = palette.inkMuted
+            )
+            MetricPill(
+                label = recipe.temperature.displayName,
+                containerColor = palette.surfaceWell,
+                contentColor = palette.inkSecondary
+            )
+            MetricPill(
+                label = if (recipe.requiredEquipment.isEmpty()) {
+                    "Pişirmesiz"
+                } else {
+                    recipe.requiredEquipment.joinToString(", ") { it.displayName }
+                },
+                containerColor = palette.surfaceWell,
+                contentColor = palette.inkSecondary
+            )
             if (plannedMeal.swapped) {
                 MetricPill(
                     label = "Değiştirildi",
