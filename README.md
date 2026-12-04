@@ -6,6 +6,10 @@ Türkiye market endeksi, hane kişi sayısı, haftalık `₺` bütçe sınırı,
 
 ## Ekran Görüntüleri
 
+![SofraPlan uygulama ekranları genel görünümü](docs/screenshots/sofraplan_ui_overview.png)
+
+Yeni uygulama akışının genel görünümü yukarıdaki kolajda, ekranların tam boy sürümleri aşağıdaki galeride yer alır.
+
 <table>
   <tr>
     <td align="center"><img src="docs/screenshots/01_market_secimi.png" width="200" alt="Market Seçimi" /><br /><sub><b>1. Resmî Market Logoları</b></sub></td>
