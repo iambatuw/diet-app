@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.security.SecureRandom
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -330,7 +331,12 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
                 _uiState.update { it.copy(generationStage = stage) }
             }
 
-            val prefs = _uiState.value.preferences
+            val rawPrefs = _uiState.value.preferences
+            val prefs = if (rawPrefs.plannerSeed == 0L) {
+                rawPrefs.copy(plannerSeed = SecureRandom().nextLong().let { if (it == 0L) 1L else it })
+            } else {
+                rawPrefs
+            }
             val geminiMap = GeminiPlannerClient.suggestWeeklyRecipeIds(prefs)
             val nextWeekNumber = prefs.weekCounter + 1
             val plan = MealPlannerEngine.generateWeeklyPlan(
@@ -341,7 +347,7 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
             )
 
             val usedIds = plan.days.flatMap { d -> d.meals.map { it.recipeId } }.distinct()
-            val updatedHistory = (prefs.recentRecipeHistory + usedIds).takeLast(24)
+            val updatedHistory = (prefs.recentRecipeHistory + usedIds).takeLast(160)
             val updatedPrefs = prefs.copy(
                 onboardingCompleted = true,
                 weekCounter = nextWeekNumber,
@@ -426,6 +432,11 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
             prefs = _uiState.value.preferences
         )
         _uiState.update { it.copy(currentPlan = updated, swapPicker = null) }
+        if (updated != plan) {
+            updatePrefs { p ->
+                p.copy(recentRecipeHistory = (p.recentRecipeHistory + newRecipeId).takeLast(160))
+            }
+        }
         viewModelScope.launch {
             store.saveWeeklyPlan(updated)
         }
