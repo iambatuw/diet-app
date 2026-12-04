@@ -288,4 +288,76 @@ class MealPlannerEngineTest {
             assertFalse(ExclusionTag.RAFINE_SEKER in recipe.containsTags)
         }
     }
+
+    @Test
+    fun `different users with identical preferences receive distinct week 1 menus`() {
+        val date = LocalDate.of(2026, 12, 5)
+        val userAPrefs = UserPreferences(
+            plannerSeed = 111_222_333L,
+            cuisineDecisions = mapOf(
+                CuisineVibe.ASYA to SwipeDecision.LOVE,
+                CuisineVibe.MEKSIKA to SwipeDecision.LOVE,
+                CuisineVibe.ANADOLU_KLASIK to SwipeDecision.LOVE,
+                CuisineVibe.AKDENIZ_ZEYTINYAGLI to SwipeDecision.LOVE
+            )
+        )
+        val userBPrefs = userAPrefs.copy(plannerSeed = 999_888_777L)
+
+        val planA = MealPlannerEngine.generateWeeklyPlan(userAPrefs, startDate = date, weekNumber = 1)
+        val planB = MealPlannerEngine.generateWeeklyPlan(userBPrefs, startDate = date, weekNumber = 1)
+
+        val seqA = planA.days.flatMap { d -> d.meals.map { it.recipeId } }
+        val seqB = planB.days.flatMap { d -> d.meals.map { it.recipeId } }
+
+        assertNotEquals("Different user seeds should not produce identical meal order", seqA, seqB)
+        assertNotEquals("Different user seeds should vary weekly recipe sets", seqA.toSet(), seqB.toSet())
+    }
+
+    @Test
+    fun `all eligible recipes in selected cuisines appear before repeating across weeks`() {
+        val loved = setOf(
+            CuisineVibe.ASYA,
+            CuisineVibe.MEKSIKA,
+            CuisineVibe.ANADOLU_KLASIK,
+            CuisineVibe.AKDENIZ_ZEYTINYAGLI
+        )
+        val decisions = CuisineVibe.entries.associateWith { vibe ->
+            if (vibe in loved) SwipeDecision.LOVE else SwipeDecision.LESS
+        }
+        var prefs = UserPreferences(
+            plannerSeed = 424_242L,
+            cuisineDecisions = decisions
+        )
+
+        val eligibleLovedMains = RecipeCatalog.allRecipes.filter { recipe ->
+            (MealSlot.OGLE in recipe.suitableSlots || MealSlot.AKSAM in recipe.suitableSlots) &&
+                MealPlannerEngine.passesHardConstraints(recipe, MealSlot.OGLE, prefs) &&
+                recipe.cuisineVibes.any { it in loved }
+        }.map { it.id }.toSet()
+
+        val seenMains = mutableSetOf<String>()
+        for (week in 1..2) {
+            val plan = MealPlannerEngine.generateWeeklyPlan(
+                prefs = prefs,
+                startDate = LocalDate.of(2026, 12, 5).plusWeeks((week - 1).toLong()),
+                weekNumber = week
+            )
+            val weekMains = plan.days.flatMap { d ->
+                d.meals.filter { it.slot == MealSlot.OGLE || it.slot == MealSlot.AKSAM }.map { it.recipeId }
+            }
+            // Hafta içinde yeterli havuz varken aynı ana yemek tekrarlanmamalı
+            assertEquals("No main meal should repeat within week $week", weekMains.size, weekMains.toSet().size)
+            seenMains.addAll(weekMains)
+            val allUsed = plan.days.flatMap { d -> d.meals.map { it.recipeId } }.distinct()
+            prefs = prefs.copy(
+                weekCounter = week,
+                recentRecipeHistory = (prefs.recentRecipeHistory + allUsed).takeLast(160)
+            )
+        }
+
+        assertTrue(
+            "Missing eligible regional recipes across 2 weeks: ${eligibleLovedMains - seenMains}",
+            seenMains.containsAll(eligibleLovedMains)
+        )
+    }
 }
