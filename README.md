@@ -8,22 +8,7 @@ Türkiye market endeksi, hane kişi sayısı, haftalık `₺` bütçe sınırı,
 
 ![SofraPlan uygulama ekranları genel görünümü](docs/screenshots/sofraplan_ui_overview.png)
 
-Yeni uygulama akışının genel görünümü yukarıdaki kolajda, ekranların tam boy sürümleri aşağıdaki galeride yer alır.
-
-<table>
-  <tr>
-    <td align="center"><img src="docs/screenshots/01_market_secimi.png" width="200" alt="Market Seçimi" /><br /><sub><b>1. Resmî Market Logoları</b></sub></td>
-    <td align="center"><img src="docs/screenshots/02_damak_zevki_kaydirma.png" width="200" alt="Mutfak Konsepti Kaydırma" /><br /><sub><b>2. Yemek Görselli Konsept Seçimi</b></sub></td>
-    <td align="center"><img src="docs/screenshots/03_mutfak_ekipmanlari.png" width="200" alt="Mutfak Ekipmanları" /><br /><sub><b>3. Stüdyo Ekipman Görselleri</b></sub></td>
-    <td align="center"><img src="docs/screenshots/04_plan_hazirlaniyor.png" width="200" alt="Plan Hazırlanıyor" /><br /><sub><b>4. Animasyonlu Plan Hazırlığı</b></sub></td>
-  </tr>
-  <tr>
-    <td align="center"><img src="docs/screenshots/05_haftalik_plan.png" width="200" alt="Haftalık Plan" /><br /><sub><b>5. 7 Günlük Menü &amp; Makro Özeti</b></sub></td>
-    <td align="center"><img src="docs/screenshots/06_tarif_detay_malzeme.png" width="200" alt="Tarif Detayı ve Malzemeler" /><br /><sub><b>6. Tarif Detayı &amp; Malzemeler</b></sub></td>
-    <td align="center"><img src="docs/screenshots/07_adim_adim_yapilis.png" width="200" alt="Adım Adım Yapılış" /><br /><sub><b>7. İnteraktif Adım Adım Yapılış</b></sub></td>
-    <td align="center"><img src="docs/screenshots/08_alisveris_listesi.png" width="200" alt="Alışveriş Listesi" /><br /><sub><b>8. 7 Günlük Senkron Alışveriş</b></sub></td>
-  </tr>
-</table>
+Yeni uygulama akışı bu kolajda özetlenir.
 
 ---
 
