@@ -107,6 +107,12 @@ class AuthAndPreferencesStore(private val context: Context) {
         context.sofraDataStore.edit { editPrefs ->
             editPrefs[Keys.ACCOUNTS_JSON] = json.encodeToString(accounts)
             editPrefs[Keys.ACTIVE_EMAIL] = email
+            val prefsMap = decodePrefsMap(editPrefs[Keys.PREFS_BY_EMAIL_JSON]).toMutableMap()
+            val current = prefsMap[email] ?: UserPreferences()
+            if (current.plannerSeed == 0L) {
+                prefsMap[email] = current.copy(plannerSeed = generatePlannerSeed())
+                editPrefs[Keys.PREFS_BY_EMAIL_JSON] = json.encodeToString(prefsMap)
+            }
         }
         return@withLock AuthResult.Success(account)
     }
@@ -147,6 +153,12 @@ class AuthAndPreferencesStore(private val context: Context) {
                 accounts[email] = existing.copy(passwordHash = hashPassword(password, existing.salt))
                 editPrefs[Keys.ACCOUNTS_JSON] = json.encodeToString(accounts)
             }
+            val prefsMap = decodePrefsMap(editPrefs[Keys.PREFS_BY_EMAIL_JSON]).toMutableMap()
+            val current = prefsMap[email] ?: UserPreferences()
+            if (current.plannerSeed == 0L) {
+                prefsMap[email] = current.copy(plannerSeed = generatePlannerSeed())
+                editPrefs[Keys.PREFS_BY_EMAIL_JSON] = json.encodeToString(prefsMap)
+            }
         }
         return@withLock AuthResult.Success(existing)
     }
@@ -155,6 +167,12 @@ class AuthAndPreferencesStore(private val context: Context) {
         val guest = UserAccount(email = GUEST_EMAIL, passwordHash = "", salt = "", isGuest = true)
         context.sofraDataStore.edit { editPrefs ->
             editPrefs[Keys.ACTIVE_EMAIL] = GUEST_EMAIL
+            val prefsMap = decodePrefsMap(editPrefs[Keys.PREFS_BY_EMAIL_JSON]).toMutableMap()
+            val current = prefsMap[GUEST_EMAIL] ?: UserPreferences()
+            if (current.plannerSeed == 0L || !current.onboardingCompleted) {
+                prefsMap[GUEST_EMAIL] = current.copy(plannerSeed = generatePlannerSeed())
+                editPrefs[Keys.PREFS_BY_EMAIL_JSON] = json.encodeToString(prefsMap)
+            }
         }
         return@withLock guest
     }
@@ -203,6 +221,11 @@ class AuthAndPreferencesStore(private val context: Context) {
         runCatching {
             if (raw.isNullOrBlank()) emptyMap() else json.decodeFromString<Map<String, WeeklyMealPlan>>(raw)
         }.getOrDefault(emptyMap())
+
+    private fun generatePlannerSeed(): Long {
+        val v = SecureRandom().nextLong()
+        return if (v == 0L) 1L else v
+    }
 
     private fun generateSalt(): String {
         val bytes = ByteArray(16)
