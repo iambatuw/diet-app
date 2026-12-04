@@ -356,9 +356,9 @@ data class UserPreferences(
     val weeklyBudgetTl: Int = 3500,
     val mealSlots: List<MealSlotConfig> = listOf(
         MealSlotConfig(MealSlot.KAHVALTI, enabled = true, temperature = TemperaturePref.KARISIK),
-        MealSlotConfig(MealSlot.SABAH_ARA, enabled = false, temperature = TemperaturePref.SOGUK),
-        MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.SICAK),
-        MealSlotConfig(MealSlot.IKINDI_ARA, enabled = true, temperature = TemperaturePref.SOGUK),
+        MealSlotConfig(MealSlot.SABAH_ARA, enabled = false, temperature = TemperaturePref.KARISIK),
+        MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.KARISIK),
+        MealSlotConfig(MealSlot.IKINDI_ARA, enabled = true, temperature = TemperaturePref.KARISIK),
         MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
     ),
     val dailyCalorieTarget: Int = 2100,
@@ -378,7 +378,8 @@ data class UserPreferences(
     val batteryFriendlyMode: Boolean = false,
     val geminiApiKey: String = "",
     val recentRecipeHistory: List<String> = emptyList(),
-    val weekCounter: Int = 0
+    val weekCounter: Int = 0,
+    val plannerSeed: Long = 0L
 )
 
 @Immutable
