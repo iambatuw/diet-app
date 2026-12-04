@@ -155,7 +155,7 @@ fun ProfileSettingsScreen(
             PrefRow("Market", preferences.market.displayName)
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Kişi Sayısı", "${preferences.personCount} kişi" + if (preferences.hasKids) " (Çocuklu)" else "")
-            HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(top = 8.dp))
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -197,7 +197,7 @@ fun ProfileSettingsScreen(
                     }
                 }
             }
-            HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
+            HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(bottom = 8.dp))
             PrefRow("Hedef & Protein", "${preferences.dailyCalorieTarget} kcal / min ${preferences.dailyProteinMinGrams} g")
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Beslenme", preferences.dietPreference.displayName)
