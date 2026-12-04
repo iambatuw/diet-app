@@ -1,6 +1,7 @@
 package com.sofraplan.app.data.planner
 
 import com.sofraplan.app.data.catalog.RecipeCatalog
+import com.sofraplan.app.data.model.CuisineVibe
 import com.sofraplan.app.data.model.DayPlan
 import com.sofraplan.app.data.model.DietPreference
 import com.sofraplan.app.data.model.MealSlot
@@ -12,6 +13,7 @@ import com.sofraplan.app.data.model.TemperaturePref
 import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.data.model.WeeklyMealPlan
 import java.time.LocalDate
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.random.Random
 
@@ -172,39 +174,55 @@ object MealPlannerEngine {
         return plan.copy(days = updatedDays)
     }
 
+    private val trLocale: Locale = Locale.forLanguageTag("tr-TR")
+
     fun passesHardConstraints(recipe: Recipe, slot: MealSlot, prefs: UserPreferences): Boolean {
         if (slot !in recipe.suitableSlots) return false
         if (prefs.dietPreference != DietPreference.STANDART &&
             prefs.dietPreference !in recipe.dietCompatibility
         ) return false
         if (recipe.containsTags.any { it in prefs.excludedTags }) return false
-        if (recipe.allergenKeywords.any { kw ->
-                prefs.dislikedOrAllergies.any { disliked ->
-                    kw.contains(disliked, ignoreCase = true) || disliked.contains(kw, ignoreCase = true)
-                }
-            }
-        ) return false
+        if (prefs.dislikedOrAllergies.any { disliked -> isDislikedByRecipe(recipe, disliked) }) {
+            return false
+        }
         val hasEquipment = recipe.requiredEquipment.all { it in prefs.kitchenEquipment }
         if (!hasEquipment) return false
         return true
     }
 
-    private fun filterCandidates(slot: MealSlot, prefs: UserPreferences): List<Recipe> {
-        val strict = RecipeCatalog.allRecipes.filter { passesHardConstraints(it, slot, prefs) }
-        if (strict.isNotEmpty()) return strict
+    private fun isDislikedByRecipe(recipe: Recipe, rawDisliked: String): Boolean {
+        val query = rawDisliked.trim().lowercase(trLocale)
+        if (query.isEmpty()) return false
 
-        // Ekipman uygun değilse bile diyet ve alerjen kısıtlarını koru.
-        val noEquipCheck = RecipeCatalog.allRecipes.filter { recipe ->
-            slot in recipe.suitableSlots &&
-                (prefs.dietPreference == DietPreference.STANDART || prefs.dietPreference in recipe.dietCompatibility) &&
-                recipe.containsTags.none { it in prefs.excludedTags } &&
-                recipe.allergenKeywords.none { kw ->
-                    prefs.dislikedOrAllergies.any { kw.contains(it, ignoreCase = true) }
-                }
+        val matchesAllergen = recipe.allergenKeywords.any { kw ->
+            val cleanKw = kw.lowercase(trLocale)
+            cleanKw.contains(query) || query.contains(cleanKw)
         }
-        if (noEquipCheck.isNotEmpty()) return noEquipCheck
+        if (matchesAllergen) return true
 
-        return emptyList()
+        val textPool = buildList {
+            add(recipe.title)
+            recipe.ingredients.forEach { add(it.name) }
+        }
+        return textPool.any { target -> matchesFoodTerm(target, query) }
+    }
+
+    private fun matchesFoodTerm(target: String, cleanQuery: String): Boolean {
+        val cleanTarget = target.lowercase(trLocale)
+        if (cleanQuery.contains(' ')) {
+            return cleanTarget.contains(cleanQuery)
+        }
+        val words = cleanTarget.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+        return if (cleanQuery.length >= 4) {
+            words.any { it == cleanQuery || it.startsWith(cleanQuery) }
+        } else {
+            words.any { it == cleanQuery }
+        }
+    }
+
+    private fun filterCandidates(slot: MealSlot, prefs: UserPreferences): List<Recipe> {
+        // Mutfak ekipmanı, diyet ve alerjen kuralları her koşulda katı biçimde korunur.
+        return RecipeCatalog.allRecipes.filter { passesHardConstraints(it, slot, prefs) }
     }
 
     private fun pickBestRecipeForSlot(
@@ -290,6 +308,12 @@ object MealPlannerEngine {
             if (recipe.carbBases.any { it in prefs.preferredCarbs }) {
                 score += 18.0
             }
+        }
+
+        // Çocuk dostu aile tercihi
+        if (prefs.hasKids) {
+            if (CuisineVibe.AILEYE_UYGUN in recipe.cuisineVibes) score += 18.0
+            if (CuisineVibe.ACILI in recipe.cuisineVibes) score -= 18.0
         }
 
         // Sağa / Sola kaydırma mutfak puanları
