@@ -198,6 +198,7 @@ fun ProfileSettingsScreen(
                             apiKeyDraft = it
                             savedNotice = false
                         },
+                        label = { Text("Gemini API anahtarı") },
                         placeholder = { Text("İsteğe bağlı API anahtarı") },
                         visualTransformation = PasswordVisualTransformation(),
                         singleLine = true,

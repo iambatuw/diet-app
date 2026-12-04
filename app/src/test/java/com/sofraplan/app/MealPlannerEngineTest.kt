@@ -90,6 +90,44 @@ class MealPlannerEngineTest {
     }
 
     @Test
+    fun `swap candidates keep vegan constraints`() {
+        val prefs = UserPreferences(
+            dietPreference = DietPreference.VEGAN,
+            excludedTags = setOf(
+                ExclusionTag.DOMUZ_ETI,
+                ExclusionTag.KIRMIZI_ET,
+                ExclusionTag.KUMES,
+                ExclusionTag.DENIZ_URUNLERI,
+                ExclusionTag.SUT_URUNU,
+                ExclusionTag.YUMURTA
+            )
+        )
+        val current = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 3))
+            .days.first().meals.first()
+
+        MealPlannerEngine.getSwapCandidates(current.recipeId, current.slot, prefs).forEach { candidate ->
+            assertTrue(MealPlannerEngine.passesHardConstraints(candidate, current.slot, prefs))
+        }
+    }
+
+    @Test
+    fun `invalid swap leaves plan and swap count unchanged`() {
+        val prefs = UserPreferences()
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 3))
+        val meal = plan.days.first().meals.first()
+
+        val unchanged = MealPlannerEngine.swapMealInPlan(
+            plan = plan,
+            dayIndex = 0,
+            mealId = meal.id,
+            newRecipeId = "missing-recipe",
+            prefs = prefs
+        )
+
+        assertEquals(plan, unchanged)
+    }
+
+    @Test
     fun `subsequent week rotates recipes using history`() {
         val basePrefs = UserPreferences(
             cuisineDecisions = mapOf(

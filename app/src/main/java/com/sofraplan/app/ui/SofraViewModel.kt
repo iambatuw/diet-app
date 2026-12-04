@@ -389,7 +389,8 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
             plan = plan,
             dayIndex = picker.dayIndex,
             mealId = picker.plannedMeal.id,
-            newRecipeId = newRecipeId
+            newRecipeId = newRecipeId,
+            prefs = _uiState.value.preferences
         )
         _uiState.update { it.copy(currentPlan = updated, swapPicker = null) }
         viewModelScope.launch {

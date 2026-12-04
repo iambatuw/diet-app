@@ -75,7 +75,7 @@ object MealPlannerEngine {
                     lessCuisineUsage = lessCuisineUsage,
                     recentHistory = prefs.recentRecipeHistory.toSet(),
                     rng = rng
-                )
+                ) ?: continue
 
                 weeklyUsageCounts[chosen.id] = (weeklyUsageCounts[chosen.id] ?: 0) + 1
                 chosen.cuisineVibes.forEach { vibe ->
@@ -140,8 +140,6 @@ object MealPlannerEngine {
                 wasRecentWeek = false,
                 jitter = 0.0
             )
-        }.ifEmpty {
-            RecipeCatalog.allRecipes.filter { slot in it.suitableSlots && it.id != currentRecipeId }
         }
     }
 
@@ -149,17 +147,25 @@ object MealPlannerEngine {
         plan: WeeklyMealPlan,
         dayIndex: Int,
         mealId: String,
-        newRecipeId: String
+        newRecipeId: String,
+        prefs: UserPreferences? = null
     ): WeeklyMealPlan {
-        val updatedDays = plan.days.map { day ->
-            if (day.dayIndex != dayIndex || day.swapsUsed >= day.maxSwapsPerDay) {
-                day
+        val day = plan.days.firstOrNull { it.dayIndex == dayIndex } ?: return plan
+        if (day.swapsUsed >= day.maxSwapsPerDay) return plan
+        val meal = day.meals.firstOrNull { it.id == mealId } ?: return plan
+        val recipe = RecipeCatalog.byId(newRecipeId) ?: return plan
+        if (meal.slot !in recipe.suitableSlots) return plan
+        if (prefs != null && !passesHardConstraints(recipe, meal.slot, prefs)) return plan
+
+        val updatedDays = plan.days.map { currentDay ->
+            if (currentDay.dayIndex != dayIndex) {
+                currentDay
             } else {
-                day.copy(
-                    meals = day.meals.map { meal ->
-                        if (meal.id == mealId) meal.copy(recipeId = newRecipeId, swapped = true) else meal
+                currentDay.copy(
+                    meals = currentDay.meals.map { currentMeal ->
+                        if (currentMeal.id == mealId) currentMeal.copy(recipeId = newRecipeId, swapped = true) else currentMeal
                     },
-                    swapsUsed = day.swapsUsed + 1
+                    swapsUsed = currentDay.swapsUsed + 1
                 )
             }
         }
@@ -187,7 +193,7 @@ object MealPlannerEngine {
         val strict = RecipeCatalog.allRecipes.filter { passesHardConstraints(it, slot, prefs) }
         if (strict.isNotEmpty()) return strict
 
-        // Ekipman esnetmesi (ör. kullanıcı yalnızca mikrodalga seçmişse ocaksız/uygun alternatif ara)
+        // Ekipman uygun değilse bile diyet ve alerjen kısıtlarını koru.
         val noEquipCheck = RecipeCatalog.allRecipes.filter { recipe ->
             slot in recipe.suitableSlots &&
                 (prefs.dietPreference == DietPreference.STANDART || prefs.dietPreference in recipe.dietCompatibility) &&
@@ -198,17 +204,7 @@ object MealPlannerEngine {
         }
         if (noEquipCheck.isNotEmpty()) return noEquipCheck
 
-        // Güvenlik ağı: alerji ve çıkarılanlar ASLA ihlal edilmez, yalnızca öğün slotuna göre döner
-        val safeFallback = RecipeCatalog.allRecipes.filter { recipe ->
-            slot in recipe.suitableSlots &&
-                recipe.containsTags.none { it in prefs.excludedTags } &&
-                recipe.allergenKeywords.none { kw ->
-                    prefs.dislikedOrAllergies.any { kw.contains(it, ignoreCase = true) }
-                }
-        }
-        return safeFallback.ifEmpty {
-            RecipeCatalog.allRecipes.filter { slot in it.suitableSlots }
-        }
+        return emptyList()
     }
 
     private fun pickBestRecipeForSlot(
@@ -218,8 +214,9 @@ object MealPlannerEngine {
         lessCuisineUsage: Map<String, Int>,
         recentHistory: Set<String>,
         rng: Random
-    ): Recipe {
+    ): Recipe? {
         val pool = filterCandidates(slotTarget.slot, prefs)
+        if (pool.isEmpty()) return null
 
         // Sıcak / Soğuk tercihi uyumlu olanları önce değerlendir
         val tempFiltered = when (slotTarget.temperature) {
