@@ -244,6 +244,11 @@ fun recipePhotoRes(recipeId: String): Int = when (recipeId) {
     "ana_vegan_humus_nohut_salata" -> R.drawable.dish_ana_vegan_humus_nohut_salata
     "ana_asya_izgara_somon_yasemin" -> R.drawable.dish_ana_asya_izgara_somon_yasemin
     "ana_acili_patlican_kofte_guvec" -> R.drawable.dish_ana_acili_patlican_kofte_guvec
+    "kah_ocak_ispanakli_peynirli_omlet" -> R.drawable.dish_kah_ocak_ispanakli_peynirli_omlet
+    "kah_soguk_avokado_lor_kase" -> R.drawable.dish_kah_soguk_avokado_lor_kase
+    "ara_zeytinli_kabak_tahin_cubuk" -> R.drawable.dish_ara_zeytinli_kabak_tahin_cubuk
+    "ana_soguk_zeytinyagli_nohut_avokado_salata" -> R.drawable.dish_ana_soguk_zeytinyagli_nohut_avokado_salata
+    "ana_soguk_tofu_avokado_yesil_salata" -> R.drawable.dish_ana_soguk_tofu_avokado_yesil_salata
     else -> R.drawable.dish_kah_menemen_lor
 }
 
@@ -280,8 +285,8 @@ fun cuisineVibeGallery(vibe: CuisineVibe): List<Int> = when (vibe) {
         R.drawable.dish_ana_soguk_pesto_makarna_salatasi
     )
     CuisineVibe.HIZLI_PRATIK -> listOf(
-        R.drawable.dish_ana_airfryer_baharatli_tavuk_patates,
-        R.drawable.dish_kah_avokado_tost_yumurta,
+        R.drawable.dish_kah_ocak_ispanakli_peynirli_omlet,
+        R.drawable.dish_ana_salcali_tavuklu_makarna,
         R.drawable.dish_ana_ekmek_arasi_tost_tavuk_pesto
     )
     CuisineVibe.ANADOLU_KLASIK -> listOf(
@@ -290,8 +295,8 @@ fun cuisineVibeGallery(vibe: CuisineVibe): List<Int> = when (vibe) {
         R.drawable.dish_ana_duduklu_etli_nohut_pilav
     )
     CuisineVibe.FIT_HAFIF -> listOf(
-        R.drawable.dish_ana_tavuk_sezar_soguk_salata,
-        R.drawable.dish_kah_yulaf_tahini_kase,
+        R.drawable.dish_ana_soguk_tofu_avokado_yesil_salata,
+        R.drawable.dish_kah_soguk_avokado_lor_kase,
         R.drawable.dish_ana_vegan_karnabahar_nohut_firin
     )
     CuisineVibe.SOKAK_LEZZETLERI -> listOf(
@@ -341,9 +346,11 @@ fun ingredientPhotoRes(name: String, category: ShoppingCategory): Int {
         "domates" in n -> R.drawable.ing_tomato
         "biber" in n -> R.drawable.ing_pepper
         "patlıcan" in n -> R.drawable.ing_eggplant
-        "kabak" in n || "salatalık" in n -> R.drawable.ing_zucchini
+        "ceviz" in n -> R.drawable.ing_walnut
+        "kabak çekirdeği" in n || "fındık" in n || "badem" in n || "hurma" in n -> R.drawable.ing_nuts
         "sarımsak" in n && "soğan" !in n -> R.drawable.ing_garlic
         "soğan" in n -> R.drawable.ing_onion
+        "kabak" in n || "salatalık" in n -> R.drawable.ing_zucchini
         "patates" in n -> R.drawable.ing_potato
         "brokoli" in n -> R.drawable.ing_broccoli
         "karnabahar" in n -> R.drawable.ing_cauliflower
@@ -371,8 +378,6 @@ fun ingredientPhotoRes(name: String, category: ShoppingCategory): Int {
         "tofu" in n -> R.drawable.ing_tofu
         "susam" in n || "tahin" in n -> R.drawable.ing_sesame
         "fıstık" in n -> R.drawable.ing_peanut_butter
-        "ceviz" in n -> R.drawable.ing_walnut
-        "fındık" in n || "badem" in n || "hurma" in n -> R.drawable.ing_nuts
         "bal" in n || "pekmez" in n -> R.drawable.ing_honey
         "çikolata" in n || "kakao" in n -> R.drawable.ing_chocolate
         "soya" in n || "pesto" in n || "hardal" in n || "kimyon" in n || "kekik" in n || "tuz" in n || "köri" in n || "tarçın" in n || "zerdeçal" in n || "isot" in n -> R.drawable.ing_spices
