@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -241,6 +242,13 @@ fun AuthScreen(
                     keyboardType = KeyboardType.Password,
                     imeAction = ImeAction.Done
                 ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (!isLoading) {
+                            if (isRegisterTab) onRegister(email, password) else onLogin(email, password)
+                        }
+                    }
+                ),
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = palette.primary,
@@ -294,7 +302,10 @@ fun AuthScreen(
             )
             Spacer(modifier = Modifier.height(8.dp))
             TextButton(
-                onClick = { isRegisterTab = !isRegisterTab },
+                onClick = {
+                    isRegisterTab = !isRegisterTab
+                    onClearError()
+                },
                 modifier = Modifier.height(48.dp)
             ) {
                 Text(
