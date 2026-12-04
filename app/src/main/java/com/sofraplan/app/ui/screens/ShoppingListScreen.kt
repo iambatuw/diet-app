@@ -55,10 +55,12 @@ import com.sofraplan.app.data.model.ShoppingLineItem
 import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.data.model.WeeklyMealPlan
 import com.sofraplan.app.data.planner.ShoppingListAggregator
+import com.sofraplan.app.ui.components.EditorialCard
 import com.sofraplan.app.ui.components.EditorialRuledBand
 import com.sofraplan.app.ui.components.IngredientThumbnail
 import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.MetricPill
+import com.sofraplan.app.ui.components.SofraSecondaryButton
 import com.sofraplan.app.ui.motion.AnimatedCounterText
 import com.sofraplan.app.ui.motion.AnimatedStrokeCheck
 import com.sofraplan.app.ui.motion.LocalMotionConfig
@@ -90,6 +92,15 @@ fun ShoppingListScreen(
     val totalCount = allItems.size.coerceAtLeast(1)
     val totalEstimatedTl = allItems.sumOf { it.estimatedCostTl }.roundToInt()
     val remainingTl = allItems.filter { !it.isChecked }.sumOf { it.estimatedCostTl }.roundToInt()
+    val withinBudget = totalEstimatedTl <= preferences.weeklyBudgetTl
+    val hasVisibleItems = remember(allGrouped, showOnlyRemaining, hidePantryStaples) {
+        allGrouped.values.any { list ->
+            list.any { item ->
+                (!showOnlyRemaining || !item.isChecked) &&
+                    (!hidePantryStaples || !item.isPantryStaple)
+            }
+        }
+    }
 
     val animatedProgress by animateFloatAsState(
         targetValue = checkedCount.toFloat() / totalCount.toFloat(),
@@ -160,9 +171,10 @@ fun ShoppingListScreen(
                 FlowRow(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
+                    Column(modifier = Modifier.padding(end = 12.dp)) {
                         Text("Tahmini Sepet Tutarı", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
                         AnimatedCounterText(
                             text = "${formatTl(totalEstimatedTl)} ₺",
@@ -170,13 +182,28 @@ fun ShoppingListScreen(
                             color = palette.inkPrimary
                         )
                     }
-                    Column(horizontalAlignment = Alignment.End) {
-                        Text("Kalan Sepet", style = MaterialTheme.typography.labelSmall, color = palette.inkSecondary)
-                        AnimatedCounterText(
-                            text = "${formatTl(remainingTl)} ₺ / Bütçe ${formatTl(preferences.weeklyBudgetTl)} ₺",
-                            style = MaterialTheme.typography.labelMedium.monoFigure(),
-                            color = if (totalEstimatedTl <= preferences.weeklyBudgetTl) palette.sage else palette.honey
+                    Column {
+                        Text(
+                            text = "Bütçe: ${formatTl(preferences.weeklyBudgetTl)} ₺",
+                            style = MaterialTheme.typography.labelSmall.monoFigure(),
+                            color = palette.inkSecondary
                         )
+                        Spacer(modifier = Modifier.height(2.dp))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            AnimatedCounterText(
+                                text = "Kalan ${formatTl(remainingTl)} ₺",
+                                style = MaterialTheme.typography.labelLarge.monoFigure(),
+                                color = if (withinBudget) palette.sage else palette.honey
+                            )
+                            MetricPill(
+                                label = if (withinBudget) "Bütçeye Uygun" else "Bütçe Üstü",
+                                containerColor = if (withinBudget) palette.sageSoft else palette.honeySoft,
+                                contentColor = if (withinBudget) palette.sage else palette.honey
+                            )
+                        }
                     }
                 }
             }
@@ -210,7 +237,43 @@ fun ShoppingListScreen(
         }
 
         // Kategorize Edilmiş Alışveriş Bölümleri (AnimateItem + Malzeme Görselleri)
-        allGrouped.forEach { (category, categoryItems) ->
+        if (!hasVisibleItems) {
+            item(key = "empty_shopping") {
+                EditorialCard {
+                    Text(
+                        text = if (allItems.isEmpty()) {
+                            "Listelenecek malzeme bulunamadı"
+                        } else {
+                            "Filtrelere uygun kalan ürün yok"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                        color = palette.inkPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = if (allItems.isEmpty()) {
+                            "Haftalık menüde tarif seçili olduğunda malzemeler burada toplanır."
+                        } else {
+                            "Tüm ürünleri işaretlemiş ya da filtrelerle gizlemiş olabilirsin."
+                        },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
+                    if (showOnlyRemaining || hidePantryStaples) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        SofraSecondaryButton(
+                            text = "Filtreleri Temizle",
+                            onClick = {
+                                showOnlyRemaining = false
+                                hidePantryStaples = false
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+            }
+        } else {
+            allGrouped.forEach { (category, categoryItems) ->
             val filtered = categoryItems.filter { item ->
                 (!showOnlyRemaining || !item.isChecked) &&
                     (!hidePantryStaples || !item.isPantryStaple)
@@ -286,6 +349,7 @@ fun ShoppingListScreen(
                     }
                 }
             }
+        }
         }
 
         item(key = "bottom_space") {
