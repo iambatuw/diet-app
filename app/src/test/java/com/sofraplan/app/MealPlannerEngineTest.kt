@@ -187,4 +187,105 @@ class MealPlannerEngineTest {
         val afterTotals = afterList.associate { it.key to it.totalAmount }
         assertNotEquals(beforeTotals, afterTotals)
     }
+
+    @Test
+    fun `unchecking airfryer never schedules or suggests airfryer recipes across all diets`() {
+        val equipmentWithoutAirfryer = setOf(
+            KitchenEquipment.OCAK,
+            KitchenEquipment.FIRIN,
+            KitchenEquipment.RONDO
+        )
+        DietPreference.entries.forEach { diet ->
+            val prefs = UserPreferences(
+                dietPreference = diet,
+                kitchenEquipment = equipmentWithoutAirfryer
+            )
+            val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 4))
+            val meals = plan.days.flatMap { it.meals }
+            assertTrue("Plan for $diet should not be empty", meals.isNotEmpty())
+            meals.forEach { planned ->
+                val recipe = RecipeCatalog.byId(planned.recipeId)!!
+                assertFalse(
+                    "Airfryer recipe ${recipe.id} must not be planned for $diet when AIRFRYER is unchecked",
+                    KitchenEquipment.AIRFRYER in recipe.requiredEquipment
+                )
+                assertFalse(
+                    "Recipe ${recipe.id} title must not require Airfryer when AIRFRYER is unchecked",
+                    recipe.title.contains("airfryer", ignoreCase = true)
+                )
+                MealPlannerEngine.getSwapCandidates(planned.recipeId, planned.slot, prefs).forEach { alt ->
+                    assertFalse(
+                        "Swap candidate ${alt.id} must not require AIRFRYER",
+                        KitchenEquipment.AIRFRYER in alt.requiredEquipment
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `equipment constraint stays strict even with no cooking equipment`() {
+        val prefs = UserPreferences(
+            kitchenEquipment = emptySet(),
+            dietPreference = DietPreference.VEGAN
+        )
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 4))
+        plan.days.flatMap { it.meals }.forEach { planned ->
+            val recipe = RecipeCatalog.byId(planned.recipeId)!!
+            assertTrue(
+                "Zero-equipment plan must only pick no-cook recipes, got ${recipe.id}",
+                recipe.requiredEquipment.isEmpty()
+            )
+        }
+    }
+
+    @Test
+    fun `custom disliked ingredient excludes matching dishes without false positives`() {
+        val prefs = UserPreferences(
+            dislikedOrAllergies = setOf("Avokado", "Bal"),
+            kitchenEquipment = KitchenEquipment.entries.toSet()
+        )
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 4))
+        plan.days.flatMap { it.meals }.forEach { planned ->
+            val recipe = RecipeCatalog.byId(planned.recipeId)!!
+            assertFalse(
+                "Recipe ${recipe.id} should exclude Avokado",
+                recipe.ingredients.any { it.name.contains("Avokado", ignoreCase = true) }
+            )
+            assertFalse(
+                "Recipe ${recipe.id} should exclude Bal",
+                recipe.ingredients.any { it.name.split(Regex("[^\\p{L}]+")).any { w -> w.equals("bal", ignoreCase = true) } }
+            )
+        }
+        // Baldo pirinç içeren klasik tarif "Bal" yasağından yanlışlıkla elenmemeli
+        val kuruFasulye = RecipeCatalog.byId("ana_anadolu_kuru_fasulye_pilav")!!
+        assertTrue(MealPlannerEngine.passesHardConstraints(kuruFasulye, MealSlot.AKSAM, prefs))
+    }
+
+    @Test
+    fun `kids mode avoids spicy dishes when milder family dishes exist`() {
+        val prefs = UserPreferences(
+            hasKids = true,
+            kitchenEquipment = setOf(KitchenEquipment.OCAK, KitchenEquipment.FIRIN, KitchenEquipment.RONDO)
+        )
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 4))
+        val spicyCount = plan.days.flatMap { it.meals }.count { planned ->
+            val recipe = RecipeCatalog.byId(planned.recipeId)!!
+            CuisineVibe.ACILI in recipe.cuisineVibes
+        }
+        assertTrue("Expected few or no spicy dishes when hasKids is enabled, got $spicyCount", spicyCount <= 2)
+    }
+
+    @Test
+    fun `sugar free exclusion filters out added sweetener recipes`() {
+        val prefs = UserPreferences(
+            excludedTags = setOf(ExclusionTag.DOMUZ_ETI, ExclusionTag.RAFINE_SEKER),
+            kitchenEquipment = KitchenEquipment.entries.toSet()
+        )
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 4))
+        plan.days.flatMap { it.meals }.forEach { planned ->
+            val recipe = RecipeCatalog.byId(planned.recipeId)!!
+            assertFalse(ExclusionTag.RAFINE_SEKER in recipe.containsTags)
+        }
+    }
 }
