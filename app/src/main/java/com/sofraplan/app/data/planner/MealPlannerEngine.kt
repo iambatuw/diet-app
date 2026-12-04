@@ -152,8 +152,8 @@ object MealPlannerEngine {
                 weeklyUsageCount = 0,
                 weeklyCuisineUsage = emptyMap(),
                 lessCuisinePenalty = false,
-                historyCount = histCount,
-                minHistoryCountInPool = minHistoryCount,
+                totalSeenCount = histCount,
+                minSeenCountInPool = minHistoryCount,
                 lastHistoryIndex = lastIdx,
                 historySize = prefs.recentRecipeHistory.size,
                 jitter = seedRng.nextDouble(0.0, 12.0)
@@ -274,10 +274,10 @@ object MealPlannerEngine {
             !allSkipped
         }.ifEmpty { tempFiltered }
 
-        val historyCounts = withoutSkipped.associate { recipe ->
-            recipe.id to recentHistory.count { it == recipe.id }
+        val totalSeenCounts = withoutSkipped.associate { recipe ->
+            recipe.id to (recentHistory.count { it == recipe.id } + (weeklyUsageCounts[recipe.id] ?: 0))
         }
-        val minHistoryCount = historyCounts.values.minOrNull() ?: 0
+        val minSeenCountInPool = totalSeenCounts.values.minOrNull() ?: 0
         val historySize = recentHistory.size.coerceAtLeast(1)
 
         return withoutSkipped.maxByOrNull { recipe ->
@@ -293,8 +293,8 @@ object MealPlannerEngine {
                 weeklyUsageCount = weeklyUsageCounts[recipe.id] ?: 0,
                 weeklyCuisineUsage = weeklyCuisineUsage,
                 lessCuisinePenalty = lessCapped,
-                historyCount = historyCounts[recipe.id] ?: 0,
-                minHistoryCountInPool = minHistoryCount,
+                totalSeenCount = totalSeenCounts[recipe.id] ?: 0,
+                minSeenCountInPool = minSeenCountInPool,
                 lastHistoryIndex = recentHistory.lastIndexOf(recipe.id),
                 historySize = historySize,
                 jitter = rng.nextDouble(0.0, 72.0)
@@ -309,8 +309,8 @@ object MealPlannerEngine {
         weeklyUsageCount: Int,
         weeklyCuisineUsage: Map<CuisineVibe, Int>,
         lessCuisinePenalty: Boolean,
-        historyCount: Int,
-        minHistoryCountInPool: Int,
+        totalSeenCount: Int,
+        minSeenCountInPool: Int,
         lastHistoryIndex: Int,
         historySize: Int,
         jitter: Double
@@ -375,12 +375,12 @@ object MealPlannerEngine {
 
         // Hafta içi tekrar engeli ve tam döngü rotasyonu:
         // Önce hiç gösterilmemiş yöresel/uygun yemekler, sonra en uzun süredir çıkmamış olanlar seçilir.
-        score -= weeklyUsageCount * 280.0
-        if (historyCount == 0) {
+        score -= weeklyUsageCount * 600.0
+        if (totalSeenCount == 0) {
             score += 190.0
         } else {
-            score -= (historyCount - minHistoryCountInPool) * 170.0
-            if (historyCount == minHistoryCountInPool && lastHistoryIndex >= 0) {
+            score -= (totalSeenCount - minSeenCountInPool) * 170.0
+            if (totalSeenCount == minSeenCountInPool && lastHistoryIndex >= 0) {
                 val recencyNorm = lastHistoryIndex.toDouble() / historySize.toDouble()
                 score -= recencyNorm * 55.0
             }
