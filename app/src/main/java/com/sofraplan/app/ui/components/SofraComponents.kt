@@ -240,6 +240,7 @@ fun QuietStepHeader(
     title: String,
     subtitle: String = "",
     onBack: (() -> Unit)?,
+    onReturnToPlan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val palette = LocalSofraPalette.current
@@ -274,7 +275,24 @@ fun QuietStepHeader(
                 color = palette.inkSecondary
             )
 
-            Spacer(modifier = Modifier.width(48.dp))
+            if (onReturnToPlan != null) {
+                Surface(
+                    color = palette.surfaceWell,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onReturnToPlan)
+                ) {
+                    Text(
+                        text = "Plana Dön",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.inkPrimary,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp)
+                    )
+                }
+            } else {
+                Spacer(modifier = Modifier.width(48.dp))
+            }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
