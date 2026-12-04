@@ -192,7 +192,7 @@ enum class CuisineVibe(
     ),
     HIZLI_PRATIK(
         displayName = "Hızlı & Pratik (15 Dk)",
-        subtitle = "Yoğun günlerde tek tava veya airfryer ile dakikalar içinde hazır",
+        subtitle = "Yoğun günlerde tek tava veya az bulaşıkla dakikalar içinde hazır",
         highlights = "Tek Tava, Az Bulaşık, 15 Dakika",
         cardTintHex = 0xFFFFF1E6
     ),
@@ -219,8 +219,8 @@ enum class CuisineVibe(
 @Immutable
 @Serializable
 enum class SwipeDecision(val displayName: String) {
-    LOVE("Çok İstiyorum"),
-    LESS("Az Seviyorum"),
+    LOVE("İstiyorum"),
+    LESS("Ara Sıra"),
     SKIP("İstemiyorum")
 }
 
