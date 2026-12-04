@@ -11,8 +11,6 @@ app/build/
 *.jks
 .DS_Store
 Thumbs.db
-.bla-hardened/
-*.shielded.*
 .impeccable/questions/
 .impeccable/mocks/
 .impeccable/review/

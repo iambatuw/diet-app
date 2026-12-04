@@ -95,9 +95,6 @@ androidapp/
 │   └── test/java/com/sofraplan/app/
 │       └── MealPlannerEngineTest.kt
 ├── docs/screenshots/             # Güncel uygulama ekran görüntüleri
-├── scripts/
-│   ├── harden_apk.ps1            # BLA Counter-REA APK sertleştirme ve imzalama hattı
-│   └── repack_unsigned_apk.py    # Metadata olmadan klasik ZIP yeniden paketleyici
 ├── DESIGN.md
 ├── PRODUCT.md
 └── .impeccable/design.json
@@ -110,7 +107,6 @@ androidapp/
 ### Gereksinimler
 - Android Studio JBR (veya JDK 17+)
 - Android SDK Platform 36 ve Build-Tools 36.0.0
-- BLA sertleştirme betiği için Node.js (`npx`) ve Python 3
 
 ### Derleme ve Birim Testler
 
@@ -134,20 +130,4 @@ Birim test sınıfı ([MealPlannerEngineTest.kt](app/src/test/java/com/sofraplan
 ```powershell
 adb install -r app\build\outputs\apk\debug\app-debug.apk
 adb shell am start -n com.sofraplan.app/.MainActivity
-```
-
----
-
-## BLA (`qybaihe/bla`) Counter-REA APK Sertleştirme
-
-AGP tarafından üretilen imzalı APK dosyaları Zipflinger metadata alanları ve APK v2/v3 imza blokları taşıdığı için doğrudan yeniden yazılmaz. Reponun kökündeki [scripts/harden_apk.ps1](scripts/harden_apk.ps1) betiği şu sırayla güvenli bir sertleştirme uygular:
-
-1. [scripts/repack_unsigned_apk.py](scripts/repack_unsigned_apk.py) ile `META-INF/` çıkarılır ve girdiler `resources.arsc` için `STORED` sıkıştırması korunarak metadata içermeyen temiz imzasız APK hâline getirilir.
-2. `npx -y bla-agents@latest defend <unsigned.apk> --intensity bankrupt` ile DEX/APK katmanlarına Counter-REA koruması uygulanır.
-3. `zipalign -P 16` ve `apksigner` (v2/v3) ile imzalanarak `app\build\outputs\apk\debug\app-debug-hardened.apk` oluşturulur.
-
-```powershell
-.\gradlew.bat assembleDebug --no-daemon
-.\scripts\harden_apk.ps1
-adb install -r app\build\outputs\apk\debug\app-debug-hardened.apk
 ```
