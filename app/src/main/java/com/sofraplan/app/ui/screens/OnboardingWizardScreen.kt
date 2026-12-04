@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -38,6 +39,8 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -72,6 +75,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -81,7 +85,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -145,7 +152,8 @@ fun OnboardingFlowHost(
     onUpdateSwipeFromSummary: (CuisineVibe, SwipeDecision) -> Unit,
     onUndoSwipe: () -> Unit,
     onResetSwipeDeck: () -> Unit,
-    onToggleEquipment: (KitchenEquipment) -> Unit
+    onToggleEquipment: (KitchenEquipment) -> Unit,
+    onReturnToPlan: (() -> Unit)? = null
 ) {
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
@@ -186,6 +194,7 @@ fun OnboardingFlowHost(
             .background(palette.canvas)
             .statusBarsPadding()
             .navigationBarsPadding()
+            .imePadding()
             .padding(horizontal = 20.dp, vertical = 16.dp)
     ) {
         val (title, subtitle) = stepMeta(step)
@@ -194,7 +203,8 @@ fun OnboardingFlowHost(
             totalSteps = 10,
             title = title,
             subtitle = subtitle,
-            onBack = if (step > 1) onBack else null
+            onBack = if (step > 1) onBack else onReturnToPlan,
+            onReturnToPlan = onReturnToPlan
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -493,9 +503,20 @@ private fun StepWeeklyBudget(
 ) {
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
+    val focusManager = LocalFocusManager.current
+
+    var budgetDraft by remember { mutableStateOf(budgetTl.toString()) }
+    LaunchedEffect(budgetTl) {
+        if (budgetDraft.toIntOrNull() != budgetTl) {
+            budgetDraft = budgetTl.toString()
+        }
+    }
+
+    val draftInt = budgetDraft.toIntOrNull()
+    val isBelowMin = budgetDraft.isNotEmpty() && (draftInt == null || draftInt < 500)
     val perPersonDaily = (budgetTl.toDouble() / 7.0 / personCount.coerceAtLeast(1)).roundToInt()
     val budgetProgress by animateFloatAsState(
-        targetValue = ((budgetTl - 1200f) / (10000f - 1200f)).coerceIn(0f, 1f),
+        targetValue = ((budgetTl - 1000f) / (12000f - 1000f)).coerceIn(0f, 1f),
         animationSpec = motion.softTween(240),
         label = "BudgetGauge"
     )
@@ -551,9 +572,13 @@ private fun StepWeeklyBudget(
             Spacer(modifier = Modifier.height(10.dp))
 
             EditorialSlider(
-                value = budgetTl.toFloat(),
-                onValueChange = { onBudgetChange((it / 100f).roundToInt() * 100) },
-                valueRange = 1200f..10000f,
+                value = budgetTl.toFloat().coerceIn(1000f, 12000f),
+                onValueChange = {
+                    val snapped = (it / 100f).roundToInt() * 100
+                    budgetDraft = snapped.toString()
+                    onBudgetChange(snapped)
+                },
+                valueRange = 1000f..12000f,
                 accentColor = palette.primary
             )
 
@@ -561,9 +586,66 @@ private fun StepWeeklyBudget(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Text("1.200 ₺", style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
-                Text("10.000 ₺", style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
+                Text("1.000 ₺", style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
+                Text("12.000 ₺", style = MaterialTheme.typography.labelSmall.monoFigure(), color = palette.inkMuted)
             }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            OutlinedTextField(
+                value = budgetDraft,
+                onValueChange = { raw ->
+                    val digits = raw.filter { it.isDigit() }.take(5)
+                    budgetDraft = digits
+                    val parsed = digits.toIntOrNull()
+                    if (parsed != null && parsed >= 500) {
+                        onBudgetChange(parsed.coerceAtMost(50000))
+                    }
+                },
+                label = { Text("İstersen bütçeni kendin yaz") },
+                placeholder = { Text("Örn. 3250") },
+                suffix = {
+                    Text(
+                        text = "₺",
+                        style = MaterialTheme.typography.titleMedium.monoFigure(),
+                        color = palette.primaryPressed
+                    )
+                },
+                supportingText = {
+                    Text(
+                        text = if (isBelowMin) {
+                            "En az 500 ₺ girmelisin."
+                        } else {
+                            "500 ₺ – 50.000 ₺ arasında doğrudan tutar yazabilirsin."
+                        },
+                        color = if (isBelowMin) palette.danger else palette.inkMuted
+                    )
+                },
+                isError = isBelowMin,
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        val parsed = budgetDraft.toIntOrNull()
+                        val clamped = (parsed ?: budgetTl).coerceIn(500, 50000)
+                        budgetDraft = clamped.toString()
+                        onBudgetChange(clamped)
+                        focusManager.clearFocus()
+                    }
+                ),
+                textStyle = MaterialTheme.typography.titleMedium.monoFigure(),
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = palette.primary,
+                    unfocusedBorderColor = palette.borderSubtle,
+                    focusedContainerColor = palette.canvas,
+                    unfocusedContainerColor = palette.canvas
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
 
             Spacer(modifier = Modifier.height(14.dp))
 
@@ -571,10 +653,13 @@ private fun StepWeeklyBudget(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                listOf(2000, 3000, 4500, 6000, 8000).forEach { preset ->
+                listOf(1500, 2500, 3500, 5000, 7500).forEach { preset ->
                     FilterChip(
                         selected = budgetTl == preset,
-                        onClick = { onBudgetChange(preset) },
+                        onClick = {
+                            budgetDraft = preset.toString()
+                            onBudgetChange(preset)
+                        },
                         label = { Text("${formatTl(preset)} ₺") },
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = palette.primarySoft,
@@ -651,6 +736,15 @@ private fun StepMealSlots(
                     }
                 }
             }
+        }
+
+        if (preferences.mealSlots.count { it.enabled } <= 1) {
+            Text(
+                text = "En az 1 öğün aktif kalmalıdır.",
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.inkMuted,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
         }
     }
 }
@@ -898,6 +992,14 @@ private fun StepDietAndCarbs(
                     )
                 }
             }
+            if (preferences.dietPreference == DietPreference.DUSUK_KARBONHIDRAT) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Düşük karbonhidrat seçili: Düşük karbonhidratlı sebze, yumurta ve et tabakları önceliklenir.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.sage
+                )
+            }
         }
     }
 }
@@ -1074,7 +1176,7 @@ private fun StepExclusionsAndAllergies(
                         color = bg,
                         border = BorderStroke(1.dp, borderCol),
                         modifier = Modifier
-                            .heightIn(min = 42.dp)
+                            .heightIn(min = 48.dp)
                             .clip(RoundedCornerShape(12.dp))
                             .clickable { onToggleAllergy(item) }
                     ) {
@@ -1120,6 +1222,15 @@ private fun StepExclusionsAndAllergies(
                     onValueChange = { customInput = it },
                     placeholder = { Text("Listede yoksa ekle (ör. Kereviz)") },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            if (customInput.isNotBlank()) {
+                                onAddCustomAllergy(customInput)
+                                customInput = ""
+                            }
+                        }
+                    ),
                     shape = RoundedCornerShape(12.dp),
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = palette.primary,
@@ -1163,6 +1274,7 @@ private fun exclusionIcon(tag: ExclusionTag): ImageVector = when (tag) {
     ExclusionTag.RAFINE_SEKER -> Icons.Rounded.Spa
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepKitchenEquipment(
     selected: Set<KitchenEquipment>,
@@ -1171,7 +1283,42 @@ private fun StepKitchenEquipment(
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
 
-    Column(modifier = Modifier.fillMaxSize()) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        EditorialRuledBand(backgroundColor = palette.surface) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+                itemVerticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.padding(end = 8.dp)) {
+                    Text(
+                        text = if (selected.isEmpty()) {
+                            "Ekipmansız pişirmesiz tarifler"
+                        } else {
+                            "Mevcut: ${selected.joinToString(", ") { it.displayName }}"
+                        },
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = palette.inkPrimary
+                    )
+                    Text(
+                        text = "İşaretli olmayan cihazlarla yapılan tarifler listelenmez.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.inkSecondary
+                    )
+                }
+                MetricPill(
+                    label = "${selected.size}/${KitchenEquipment.entries.size}",
+                    containerColor = if (selected.isEmpty()) palette.honeySoft else palette.primarySoft,
+                    contentColor = if (selected.isEmpty()) palette.honey else palette.primaryPressed,
+                    useMono = true
+                )
+            }
+        }
+
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -1212,11 +1359,19 @@ private fun StepKitchenEquipment(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Box(modifier = Modifier.fillMaxWidth()) {
+                            MetricPill(
+                                label = if (isSelected) "Var" else "Yok",
+                                containerColor = if (isSelected) palette.primary else palette.surfaceWell,
+                                contentColor = if (isSelected) Color.White else palette.inkMuted,
+                                modifier = Modifier.align(Alignment.TopStart)
+                            )
                             EquipmentIllustration(
                                 equipment = equip,
                                 selected = isSelected,
-                                size = 96.dp,
-                                modifier = Modifier.align(Alignment.Center)
+                                size = 90.dp,
+                                modifier = Modifier
+                                    .align(Alignment.Center)
+                                    .padding(top = 18.dp)
                             )
                             AnimatedStrokeCheck(
                                 checked = isSelected,
@@ -1226,7 +1381,7 @@ private fun StepKitchenEquipment(
                                 modifier = Modifier.align(Alignment.TopEnd)
                             )
                         }
-                        Spacer(modifier = Modifier.height(10.dp))
+                        Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = equip.displayName,
                             style = MaterialTheme.typography.titleMedium,
