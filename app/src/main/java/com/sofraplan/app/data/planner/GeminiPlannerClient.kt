@@ -2,7 +2,9 @@ package com.sofraplan.app.data.planner
 
 import com.sofraplan.app.data.catalog.RecipeCatalog
 import com.sofraplan.app.data.model.MealSlot
+import com.sofraplan.app.data.model.SwipeDecision
 import com.sofraplan.app.data.model.UserPreferences
+import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
@@ -39,17 +41,26 @@ object GeminiPlannerClient {
         return withContext(Dispatchers.IO) {
             runCatching {
                 val enabledSlots = prefs.mealSlots.filter { it.enabled }.map { it.slot }
+                val shuffleRng = Random(prefs.plannerSeed xor prefs.weekCounter.toLong())
                 val allowedBySlot = enabledSlots.associateWith { slot ->
                     RecipeCatalog.allRecipes
                         .filter { MealPlannerEngine.passesHardConstraints(it, slot, prefs) }
+                        .shuffled(shuffleRng)
                         .joinToString(", ") { "${it.id}(${it.calories}kcal,${it.proteinGrams}gP,${it.cuisineVibes.joinToString("/") { v -> v.name }})" }
                 }
+                val lovedCuisines = prefs.cuisineDecisions
+                    .filterValues { it == SwipeDecision.LOVE }
+                    .keys
+                    .joinToString(", ") { it.name }
 
                 val prompt = buildString {
                     appendLine("Sen bir Türk mutfak ve beslenme planlayıcısısın.")
                     appendLine("Market: ${prefs.market.displayName}, Kişi: ${prefs.personCount}, Haftalık Bütçe: ${prefs.weeklyBudgetTl} TL.")
                     appendLine("Günlük Hedef: ${prefs.dailyCalorieTarget} kcal, En az ${prefs.dailyProteinMinGrams} g protein.")
-                    appendLine("Önceki hafta tariflerinden farklı seç: ${prefs.recentRecipeHistory.joinToString(", ")}.")
+                    if (lovedCuisines.isNotBlank()) {
+                        appendLine("Sevilen yöre/mutfakların tüm yemeklerini tekrar etmeden haftaya yay: $lovedCuisines.")
+                    }
+                    appendLine("Önceki haftalarda çıkanlardan farklı seç: ${prefs.recentRecipeHistory.distinct().takeLast(35).joinToString(", ")}.")
                     appendLine("Uygun tarif ID listesi:")
                     allowedBySlot.forEach { (slot, list) -> appendLine("- ${slot.name}: $list") }
                     appendLine("Sadece saf JSON döndür: {\"days\":[{\"day\":0,\"meals\":{\"KAHVALTI\":\"id\",...}}, ... 0..6]}")
