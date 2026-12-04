@@ -52,9 +52,11 @@ object MealPlannerEngine {
         geminiSuggestedIds: Map<Int, Map<MealSlot, String>>? = null
     ): WeeklyMealPlan {
         val slotTargets = calculateSlotTargets(prefs)
-        val rng = Random(weekNumber * 7919L + startDate.toEpochDay())
+        val userSeed = if (prefs.plannerSeed != 0L) prefs.plannerSeed else computePrefsSeed(prefs)
+        val rng = Random(userSeed xor (weekNumber * 1000003L) xor (startDate.toEpochDay() * 31L))
 
         val weeklyUsageCounts = mutableMapOf<String, Int>()
+        val weeklyCuisineUsage = mutableMapOf<CuisineVibe, Int>()
         val lessCuisineUsage = mutableMapOf<String, Int>()
         val days = mutableListOf<DayPlan>()
 
@@ -74,14 +76,17 @@ object MealPlannerEngine {
                     slotTarget = target,
                     prefs = prefs,
                     weeklyUsageCounts = weeklyUsageCounts,
+                    weeklyCuisineUsage = weeklyCuisineUsage,
                     lessCuisineUsage = lessCuisineUsage,
-                    recentHistory = prefs.recentRecipeHistory.toSet(),
+                    recentHistory = prefs.recentRecipeHistory,
                     rng = rng
                 ) ?: continue
 
                 weeklyUsageCounts[chosen.id] = (weeklyUsageCounts[chosen.id] ?: 0) + 1
+                val matchesLove = chosen.cuisineVibes.any { prefs.cuisineDecisions[it] == SwipeDecision.LOVE }
                 chosen.cuisineVibes.forEach { vibe ->
-                    if (prefs.cuisineDecisions[vibe] == SwipeDecision.LESS) {
+                    weeklyCuisineUsage[vibe] = (weeklyCuisineUsage[vibe] ?: 0) + 1
+                    if (!matchesLove && prefs.cuisineDecisions[vibe] == SwipeDecision.LESS) {
                         lessCuisineUsage[vibe.name] = (lessCuisineUsage[vibe.name] ?: 0) + 1
                     }
                 }
@@ -131,16 +136,27 @@ object MealPlannerEngine {
 
         val candidates = filterCandidates(slot, prefs)
             .filter { it.id != currentRecipeId }
+        val historyCounts = candidates.associate { id ->
+            id.id to prefs.recentRecipeHistory.count { it == id.id }
+        }
+        val minHistoryCount = historyCounts.values.minOrNull() ?: 0
+        val seedRng = Random((if (prefs.plannerSeed != 0L) prefs.plannerSeed else computePrefsSeed(prefs)) xor slot.ordinal.toLong())
 
         return candidates.sortedByDescending { recipe ->
+            val histCount = historyCounts[recipe.id] ?: 0
+            val lastIdx = prefs.recentRecipeHistory.lastIndexOf(recipe.id)
             scoreRecipe(
                 recipe = recipe,
                 target = targets,
                 prefs = prefs,
                 weeklyUsageCount = 0,
+                weeklyCuisineUsage = emptyMap(),
                 lessCuisinePenalty = false,
-                wasRecentWeek = false,
-                jitter = 0.0
+                historyCount = histCount,
+                minHistoryCountInPool = minHistoryCount,
+                lastHistoryIndex = lastIdx,
+                historySize = prefs.recentRecipeHistory.size,
+                jitter = seedRng.nextDouble(0.0, 12.0)
             )
         }
     }
@@ -225,12 +241,21 @@ object MealPlannerEngine {
         return RecipeCatalog.allRecipes.filter { passesHardConstraints(it, slot, prefs) }
     }
 
+    private fun computePrefsSeed(prefs: UserPreferences): Long {
+        var acc = prefs.market.ordinal.toLong() * 31L + prefs.personCount * 17L
+        acc = acc * 31L + prefs.dietPreference.ordinal
+        acc = acc * 31L + prefs.kitchenEquipment.hashCode()
+        acc = acc * 31L + prefs.cuisineDecisions.hashCode()
+        return acc
+    }
+
     private fun pickBestRecipeForSlot(
         slotTarget: SlotNutritionTarget,
         prefs: UserPreferences,
         weeklyUsageCounts: Map<String, Int>,
+        weeklyCuisineUsage: Map<CuisineVibe, Int>,
         lessCuisineUsage: Map<String, Int>,
-        recentHistory: Set<String>,
+        recentHistory: List<String>,
         rng: Random
     ): Recipe? {
         val pool = filterCandidates(slotTarget.slot, prefs)
@@ -249,8 +274,15 @@ object MealPlannerEngine {
             !allSkipped
         }.ifEmpty { tempFiltered }
 
+        val historyCounts = withoutSkipped.associate { recipe ->
+            recipe.id to recentHistory.count { it == recipe.id }
+        }
+        val minHistoryCount = historyCounts.values.minOrNull() ?: 0
+        val historySize = recentHistory.size.coerceAtLeast(1)
+
         return withoutSkipped.maxByOrNull { recipe ->
-            val lessCapped = recipe.cuisineVibes.any { vibe ->
+            val hasLove = recipe.cuisineVibes.any { prefs.cuisineDecisions[it] == SwipeDecision.LOVE }
+            val lessCapped = !hasLove && recipe.cuisineVibes.any { vibe ->
                 prefs.cuisineDecisions[vibe] == SwipeDecision.LESS &&
                     (lessCuisineUsage[vibe.name] ?: 0) >= 2
             }
@@ -259,9 +291,13 @@ object MealPlannerEngine {
                 target = slotTarget,
                 prefs = prefs,
                 weeklyUsageCount = weeklyUsageCounts[recipe.id] ?: 0,
+                weeklyCuisineUsage = weeklyCuisineUsage,
                 lessCuisinePenalty = lessCapped,
-                wasRecentWeek = recipe.id in recentHistory,
-                jitter = rng.nextDouble(0.0, 14.0)
+                historyCount = historyCounts[recipe.id] ?: 0,
+                minHistoryCountInPool = minHistoryCount,
+                lastHistoryIndex = recentHistory.lastIndexOf(recipe.id),
+                historySize = historySize,
+                jitter = rng.nextDouble(0.0, 72.0)
             )
         } ?: pool.first()
     }
@@ -271,21 +307,24 @@ object MealPlannerEngine {
         target: SlotNutritionTarget,
         prefs: UserPreferences,
         weeklyUsageCount: Int,
+        weeklyCuisineUsage: Map<CuisineVibe, Int>,
         lessCuisinePenalty: Boolean,
-        wasRecentWeek: Boolean,
+        historyCount: Int,
+        minHistoryCountInPool: Int,
+        lastHistoryIndex: Int,
+        historySize: Int,
         jitter: Double
     ): Double {
         var score = 100.0
 
-        // Kalori yakınlığı
+        // Kalori ve protein uyumu (dengeli aralıkta tutarken çeşitliliği boğmaz)
         val calDiff = abs(recipe.calories - target.targetCalories)
-        score -= (calDiff / 25.0)
+        score -= (calDiff / 50.0).coerceAtMost(12.0)
 
-        // Protein alt limiti ödülü / cezası
         if (recipe.proteinGrams >= target.minProteinGrams) {
-            score += 22.0
+            score += 10.0
         } else {
-            score -= (target.minProteinGrams - recipe.proteinGrams) * 1.4
+            score -= ((target.minProteinGrams - recipe.proteinGrams) * 0.5).coerceAtMost(12.0)
         }
 
         // Bütçe dostluğu (market çarpanı ile)
@@ -293,42 +332,59 @@ object MealPlannerEngine {
         val mealBudgetCapPerPerson = (prefs.weeklyBudgetTl.toDouble() / 7.0 / prefs.personCount.coerceAtLeast(1)) / enabledCount * 1.35
         val estimatedPrice = recipe.estimatedCostPerPersonTl * prefs.market.priceMultiplier
         if (estimatedPrice <= mealBudgetCapPerPerson) {
-            score += 14.0
+            score += 8.0
         } else {
-            score -= ((estimatedPrice - mealBudgetCapPerPerson) / 4.0)
+            score -= ((estimatedPrice - mealBudgetCapPerPerson) / 7.0).coerceAtMost(8.0)
         }
 
         // Sıcak / Soğuk uyumu
         if (target.temperature == TemperaturePref.KARISIK || recipe.temperature == target.temperature) {
-            score += 12.0
+            score += 6.0
         }
 
         // Karbonhidrat tercihi (Öğle ve Akşam)
         if ((target.slot == MealSlot.OGLE || target.slot == MealSlot.AKSAM) && prefs.preferredCarbs.isNotEmpty()) {
             if (recipe.carbBases.any { it in prefs.preferredCarbs }) {
-                score += 18.0
+                score += 6.0
             }
         }
 
         // Çocuk dostu aile tercihi
         if (prefs.hasKids) {
-            if (CuisineVibe.AILEYE_UYGUN in recipe.cuisineVibes) score += 18.0
-            if (CuisineVibe.ACILI in recipe.cuisineVibes) score -= 18.0
+            if (CuisineVibe.AILEYE_UYGUN in recipe.cuisineVibes) score += 20.0
+            if (CuisineVibe.ACILI in recipe.cuisineVibes) score -= 22.0
         }
 
-        // Sağa / Sola kaydırma mutfak puanları
-        recipe.cuisineVibes.forEach { vibe ->
-            when (prefs.cuisineDecisions[vibe]) {
-                SwipeDecision.LOVE -> score += 26.0
-                SwipeDecision.LESS -> score += if (lessCuisinePenalty) -32.0 else 4.0
-                SwipeDecision.SKIP -> score -= 45.0
-                null -> Unit
+        // Mutfak / Yöre tercihleri: tek bir çok-etiketli yemek diğer seçili mutfakları bastırmasın
+        val loveVibes = recipe.cuisineVibes.filter { prefs.cuisineDecisions[it] == SwipeDecision.LOVE }
+        if (loveVibes.isNotEmpty()) {
+            score += 38.0 + (loveVibes.size - 1).coerceIn(0, 2) * 3.0
+            if (loveVibes.any { (weeklyCuisineUsage[it] ?: 0) == 0 }) {
+                score += 28.0
+            }
+        } else {
+            val hasSkip = recipe.cuisineVibes.any { prefs.cuisineDecisions[it] == SwipeDecision.SKIP }
+            val allLess = recipe.cuisineVibes.isNotEmpty() &&
+                recipe.cuisineVibes.all { prefs.cuisineDecisions[it] == SwipeDecision.LESS }
+            when {
+                hasSkip && !allLess -> score -= 35.0
+                allLess -> score += if (lessCuisinePenalty) -22.0 else 2.0
+                else -> Unit
             }
         }
 
-        // Aynı hafta içi tekrar cezası + önceki hafta tekrarı cezası (her hafta farklı yemekler!)
-        score -= weeklyUsageCount * 38.0
-        if (wasRecentWeek) score -= 28.0
+        // Hafta içi tekrar engeli ve tam döngü rotasyonu:
+        // Önce hiç gösterilmemiş yöresel/uygun yemekler, sonra en uzun süredir çıkmamış olanlar seçilir.
+        score -= weeklyUsageCount * 280.0
+        if (historyCount == 0) {
+            score += 190.0
+        } else {
+            score -= (historyCount - minHistoryCountInPool) * 170.0
+            if (historyCount == minHistoryCountInPool && lastHistoryIndex >= 0) {
+                val recencyNorm = lastHistoryIndex.toDouble() / historySize.toDouble()
+                score -= recencyNorm * 55.0
+            }
+        }
 
         return score + jitter
     }
