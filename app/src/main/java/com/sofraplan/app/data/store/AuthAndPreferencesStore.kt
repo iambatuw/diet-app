@@ -14,6 +14,8 @@ import com.sofraplan.app.data.model.WeeklyMealPlan
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.security.MessageDigest
@@ -45,6 +47,7 @@ class AuthAndPreferencesStore(private val context: Context) {
         ignoreUnknownKeys = true
         encodeDefaults = true
     }
+    private val writeMutex = Mutex()
 
     private object Keys {
         val ACCOUNTS_JSON = stringPreferencesKey("accounts_json")
@@ -81,7 +84,7 @@ class AuthAndPreferencesStore(private val context: Context) {
         )
     }
 
-    suspend fun register(emailRaw: String, password: String): AuthResult {
+    suspend fun register(emailRaw: String, password: String): AuthResult = writeMutex.withLock {
         val email = emailRaw.trim().lowercase()
         if (!isValidEmail(email)) {
             return AuthResult.Error("Lütfen geçerli bir e-posta adresi girin.")
@@ -105,10 +108,10 @@ class AuthAndPreferencesStore(private val context: Context) {
             editPrefs[Keys.ACCOUNTS_JSON] = json.encodeToString(accounts)
             editPrefs[Keys.ACTIVE_EMAIL] = email
         }
-        return AuthResult.Success(account)
+        return@withLock AuthResult.Success(account)
     }
 
-    suspend fun login(emailRaw: String, password: String): AuthResult {
+    suspend fun login(emailRaw: String, password: String): AuthResult = writeMutex.withLock {
         val email = emailRaw.trim().lowercase()
         if (!isValidEmail(email)) {
             return AuthResult.Error("Lütfen geçerli bir e-posta adresi girin.")
@@ -145,24 +148,24 @@ class AuthAndPreferencesStore(private val context: Context) {
                 editPrefs[Keys.ACCOUNTS_JSON] = json.encodeToString(accounts)
             }
         }
-        return AuthResult.Success(existing)
+        return@withLock AuthResult.Success(existing)
     }
 
-    suspend fun continueAsGuest(): UserAccount {
+    suspend fun continueAsGuest(): UserAccount = writeMutex.withLock {
         val guest = UserAccount(email = GUEST_EMAIL, passwordHash = "", salt = "", isGuest = true)
         context.sofraDataStore.edit { editPrefs ->
             editPrefs[Keys.ACTIVE_EMAIL] = GUEST_EMAIL
         }
-        return guest
+        return@withLock guest
     }
 
-    suspend fun logout() {
+    suspend fun logout() = writeMutex.withLock {
         context.sofraDataStore.edit { editPrefs ->
             editPrefs.remove(Keys.ACTIVE_EMAIL)
         }
     }
 
-    suspend fun savePreferences(preferences: UserPreferences) {
+    suspend fun savePreferences(preferences: UserPreferences) = writeMutex.withLock {
         context.sofraDataStore.edit { editPrefs ->
             val activeEmail = editPrefs[Keys.ACTIVE_EMAIL] ?: GUEST_EMAIL
             val map = decodePrefsMap(editPrefs[Keys.PREFS_BY_EMAIL_JSON]).toMutableMap()
@@ -177,7 +180,7 @@ class AuthAndPreferencesStore(private val context: Context) {
         }
     }
 
-    suspend fun saveWeeklyPlan(plan: WeeklyMealPlan) {
+    suspend fun saveWeeklyPlan(plan: WeeklyMealPlan) = writeMutex.withLock {
         context.sofraDataStore.edit { editPrefs ->
             val activeEmail = editPrefs[Keys.ACTIVE_EMAIL] ?: GUEST_EMAIL
             val map = decodePlansMap(editPrefs[Keys.PLANS_BY_EMAIL_JSON]).toMutableMap()
