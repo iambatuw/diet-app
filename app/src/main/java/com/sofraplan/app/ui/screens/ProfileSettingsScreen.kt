@@ -334,7 +334,7 @@ fun ProfileSettingsScreen(
                         ),
                         keyboardActions = KeyboardActions(
                             onDone = {
-                                if (isValid && parsed != null) {
+                                if (parsed != null && parsed in 500..50000) {
                                     onUpdateBudget(parsed)
                                     focusManager.clearFocus()
                                     showBudgetDialog = false
