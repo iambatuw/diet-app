@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.model.IngredientItem
 import com.sofraplan.app.data.model.Recipe
+import com.sofraplan.app.data.model.TemperaturePref
 import com.sofraplan.app.data.planner.ShoppingListAggregator
 import com.sofraplan.app.ui.components.EditorialCard
 import com.sofraplan.app.ui.components.EditorialRuledBand
@@ -497,7 +498,7 @@ fun RecipeDetailScreen(
                             color = palette.inkPrimary
                         )
                         Text(
-                            text = if (recipe.temperature.name == "SICAK") {
+                            text = if (recipe.temperature == TemperaturePref.SICAK) {
                                 "Lezzet ve doku için pişirdikten hemen sonra sıcak servis edin; $personCount kişilik porsiyon ölçüsü tam dengelenmiştir."
                             } else {
                                 "Malzemeleri birleştirdikten sonra 5 dakika dinlendirirsen sos ve baharat aromaları daha iyi oturur."
