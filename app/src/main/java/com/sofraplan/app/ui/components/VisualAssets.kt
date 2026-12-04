@@ -377,7 +377,7 @@ fun ingredientPhotoRes(name: String, category: ShoppingCategory): Int {
         "ton balığ" in n || "balık" in n -> R.drawable.ing_tuna
         "tofu" in n -> R.drawable.ing_tofu
         "susam" in n || "tahin" in n -> R.drawable.ing_sesame
-        "fıstık" in n -> R.drawable.ing_peanut_butter
+        "fıstık" in n || "fıstığ" in n -> R.drawable.ing_peanut_butter
         "bal" in n || "pekmez" in n -> R.drawable.ing_honey
         "çikolata" in n || "kakao" in n -> R.drawable.ing_chocolate
         "soya" in n || "pesto" in n || "hardal" in n || "kimyon" in n || "kekik" in n || "tuz" in n || "köri" in n || "tarçın" in n || "zerdeçal" in n || "isot" in n -> R.drawable.ing_spices
