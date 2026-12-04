@@ -182,7 +182,8 @@ fun OnboardingFlowHost(
                 onUndo = onUndoSwipe,
                 onResetDeck = onResetSwipeDeck,
                 onBack = onBack,
-                onNext = onNext
+                onNext = onNext,
+                onReturnToPlan = onReturnToPlan
             )
         }
         return
