@@ -133,8 +133,14 @@ private fun SofraRootScreen(
         }
 
         !uiState.preferences.onboardingCompleted || uiState.currentPlan == null || uiState.isGeneratingPlan -> {
-            BackHandler(enabled = !uiState.isGeneratingPlan && uiState.onboardingStep > 1) {
-                viewModel.previousStep()
+            BackHandler(
+                enabled = !uiState.isGeneratingPlan && (uiState.onboardingStep > 1 || uiState.currentPlan != null)
+            ) {
+                if (uiState.onboardingStep > 1) {
+                    viewModel.previousStep()
+                } else {
+                    viewModel.cancelOnboardingEdit()
+                }
             }
             OnboardingFlowHost(
                 step = uiState.onboardingStep,
@@ -161,7 +167,8 @@ private fun SofraRootScreen(
                 onUpdateSwipeFromSummary = viewModel::updateCuisineDecisionFromSummary,
                 onUndoSwipe = viewModel::undoLastSwipe,
                 onResetSwipeDeck = viewModel::resetSwipeDeck,
-                onToggleEquipment = viewModel::toggleEquipment
+                onToggleEquipment = viewModel::toggleEquipment,
+                onReturnToPlan = if (uiState.currentPlan != null) viewModel::cancelOnboardingEdit else null
             )
         }
 
@@ -256,7 +263,11 @@ private fun SofraRootScreen(
                             onRequestSwap = viewModel::openSwapPicker,
                             onConfirmSwap = viewModel::confirmMealSwap,
                             onDismissSwap = viewModel::dismissSwapPicker,
-                            onGenerateNewWeek = { viewModel.generateFreshNewWeek(motion.reduceMotion) }
+                            onGenerateNewWeek = { viewModel.generateFreshNewWeek(motion.reduceMotion) },
+                            onEditPreferences = {
+                                detailRoute = null
+                                viewModel.restartOnboarding()
+                            }
                         )
 
                         MainTab.SHOPPING -> ShoppingListScreen(
@@ -281,7 +292,8 @@ private fun SofraRootScreen(
                                 detailRoute = null
                                 selectedTab = MainTab.PLAN
                                 viewModel.logout()
-                            }
+                            },
+                            onUpdateBudget = viewModel::updateWeeklyBudget
                         )
                     }
                 }
