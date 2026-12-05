@@ -104,6 +104,7 @@ import com.sofraplan.app.data.model.SwipeDecision
 import com.sofraplan.app.data.model.TemperaturePref
 import com.sofraplan.app.data.model.TurkishMarket
 import com.sofraplan.app.data.model.UserPreferences
+import com.sofraplan.app.data.model.normalizeMainMealSlots
 import com.sofraplan.app.data.planner.MealPlannerEngine
 import com.sofraplan.app.ui.components.EditorialCard
 import com.sofraplan.app.ui.components.EditorialRuledBand
@@ -139,6 +140,7 @@ fun OnboardingFlowHost(
     onHasKidsChange: (Boolean) -> Unit,
     onBudgetChange: (Int) -> Unit,
     onToggleSlot: (MealSlot) -> Unit,
+    onApplySlotPreset: (Set<MealSlot>) -> Unit = {},
     onSlotTempChange: (MealSlot, TemperaturePref) -> Unit,
     onCalorieChange: (Int) -> Unit,
     onProteinMinChange: (Int) -> Unit,
@@ -242,6 +244,7 @@ fun OnboardingFlowHost(
                 4 -> StepMealSlots(
                     preferences = preferences,
                     onToggleSlot = onToggleSlot,
+                    onApplySlotPreset = onApplySlotPreset,
                     onSlotTempChange = onSlotTempChange
                 )
                 5 -> StepDailyTargets(
@@ -280,7 +283,7 @@ private fun stepMeta(step: Int): Pair<String, String> = when (step) {
     1 -> "Marketini seç" to "Alışveriş tutarı seçtiğin markete göre hesaplanır."
     2 -> "Kaç kişilik plan?" to "Porsiyon ve ölçüler kişi sayısına göre ayarlanır."
     3 -> "Haftalık bütçen" to "Seçili market ve kişi sayısına uygun tarifler seçilir."
-    4 -> "Öğünlerini seç" to "Her öğün için sıcaklık tercihini belirle."
+    4 -> "Öğünlerini seç" to "Kahvaltı, öğle ve akşam arasından planına girecek öğünleri belirle."
     5 -> "Kalori ve protein hedefin" to "Günlük hedefin öğünlere otomatik dağılır."
     6 -> "Beslenme ve karbonhidrat" to "Öğün bazlı tercihlerini işaretle."
     7 -> "Hariç tutulanlar" to "İstemediğin içerikler menüye hiç eklenmez."
@@ -673,14 +676,24 @@ private fun StepWeeklyBudget(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun StepMealSlots(
     preferences: UserPreferences,
     onToggleSlot: (MealSlot) -> Unit,
+    onApplySlotPreset: (Set<MealSlot>) -> Unit,
     onSlotTempChange: (MealSlot, TemperaturePref) -> Unit
 ) {
     val palette = LocalSofraPalette.current
     val motion = LocalMotionConfig.current
+    val visibleSlots = remember(preferences.mealSlots) {
+        normalizeMainMealSlots(preferences.mealSlots)
+    }
+    val activeSlotSet = remember(visibleSlots) {
+        visibleSlots.filter { it.enabled }.map { it.slot }.toSet()
+    }
+    val lunchDinnerOnly = setOf(MealSlot.OGLE, MealSlot.AKSAM)
+    val allThreeMeals = setOf(MealSlot.KAHVALTI, MealSlot.OGLE, MealSlot.AKSAM)
 
     Column(
         modifier = Modifier
@@ -688,7 +701,32 @@ private fun StepMealSlots(
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        preferences.mealSlots.forEachIndexed { idx, cfg ->
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            FilterChip(
+                selected = activeSlotSet == lunchDinnerOnly,
+                onClick = { onApplySlotPreset(lunchDinnerOnly) },
+                label = { Text("Sadece Öğle + Akşam") },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = palette.primarySoft,
+                    selectedLabelColor = palette.primaryPressed
+                )
+            )
+            FilterChip(
+                selected = activeSlotSet == allThreeMeals,
+                onClick = { onApplySlotPreset(allThreeMeals) },
+                label = { Text("3 Ana Öğün") },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = palette.primarySoft,
+                    selectedLabelColor = palette.primaryPressed
+                )
+            )
+        }
+
+        visibleSlots.forEachIndexed { idx, cfg ->
             EditorialCard(
                 selected = cfg.enabled,
                 onClick = { onToggleSlot(cfg.slot) },
@@ -739,7 +777,7 @@ private fun StepMealSlots(
             }
         }
 
-        if (preferences.mealSlots.count { it.enabled } <= 1) {
+        if (visibleSlots.count { it.enabled } <= 1) {
             Text(
                 text = "En az 1 öğün aktif kalmalıdır.",
                 style = MaterialTheme.typography.bodySmall,
