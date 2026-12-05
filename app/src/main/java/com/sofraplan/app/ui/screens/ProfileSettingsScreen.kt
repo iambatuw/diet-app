@@ -1,10 +1,5 @@
 package com.sofraplan.app.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,8 +19,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandLess
-import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
@@ -46,18 +39,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sofraplan.app.data.model.UserAccount
 import com.sofraplan.app.data.model.UserPreferences
+import com.sofraplan.app.data.model.normalizeMainMealSlots
 import com.sofraplan.app.ui.components.EditorialCard
 import com.sofraplan.app.ui.components.MarketEmblem
 import com.sofraplan.app.ui.components.MetricPill
 import com.sofraplan.app.ui.components.SofraPrimaryButton
 import com.sofraplan.app.ui.components.SofraSecondaryButton
-import com.sofraplan.app.ui.motion.LocalMotionConfig
 import com.sofraplan.app.ui.theme.LocalSofraPalette
 import com.sofraplan.app.ui.theme.monoFigure
 
@@ -65,21 +57,21 @@ import com.sofraplan.app.ui.theme.monoFigure
 fun ProfileSettingsScreen(
     account: UserAccount?,
     preferences: UserPreferences,
-    onUpdateGeminiKey: (String) -> Unit,
     onEditPreferences: () -> Unit,
     onGenerateNewWeek: () -> Unit,
     onLogout: () -> Unit,
     onUpdateBudget: ((Int) -> Unit)? = null
 ) {
     val palette = LocalSofraPalette.current
-    val motion = LocalMotionConfig.current
     val focusManager = LocalFocusManager.current
-    var apiKeyDraft by remember(preferences.geminiApiKey) { mutableStateOf(preferences.geminiApiKey) }
-    var savedNotice by remember { mutableStateOf(false) }
-    var showAdvanced by remember { mutableStateOf(false) }
     var showBudgetDialog by remember { mutableStateOf(false) }
     var budgetDraft by remember(preferences.weeklyBudgetTl) { mutableStateOf(preferences.weeklyBudgetTl.toString()) }
 
+    val activeMealSummary = remember(preferences.mealSlots) {
+        normalizeMainMealSlots(preferences.mealSlots)
+            .filter { it.enabled }
+            .joinToString(", ") { it.slot.displayName }
+    }
     val equipSummary = remember(preferences.kitchenEquipment) {
         if (preferences.kitchenEquipment.isEmpty()) {
             "Pişirmesiz"
@@ -198,6 +190,8 @@ fun ProfileSettingsScreen(
                 }
             }
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(bottom = 8.dp))
+            PrefRow("Öğünler", activeMealSummary.ifBlank { "Öğle Yemeği, Akşam Yemeği" })
+            HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Hedef & Protein", "${preferences.dailyCalorieTarget} kcal / min ${preferences.dailyProteinMinGrams} g")
             HorizontalDivider(color = palette.borderSubtle, modifier = Modifier.padding(vertical = 8.dp))
             PrefRow("Beslenme", preferences.dietPreference.displayName)
@@ -218,85 +212,6 @@ fun ProfileSettingsScreen(
                 onClick = onEditPreferences,
                 modifier = Modifier.fillMaxWidth()
             )
-        }
-
-        // İsteğe Bağlı Gelişmiş Ayarlar (varsayılan kapalı, temiz arayüz)
-        EditorialCard(contentPadding = PaddingValues(14.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .clickable { showAdvanced = !showAdvanced }
-                    .padding(horizontal = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Gelişmiş Planlama Ayarları",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = palette.inkPrimary
-                    )
-                    Text(
-                        text = "İsteğe bağlı akıllı öneri anahtarı",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = palette.inkSecondary
-                    )
-                }
-                Icon(
-                    imageVector = if (showAdvanced) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = null,
-                    tint = palette.inkSecondary
-                )
-            }
-
-            AnimatedVisibility(
-                visible = showAdvanced,
-                enter = fadeIn(motion.softTween()) + expandVertically(motion.snappySpring()),
-                exit = fadeOut(motion.softTween()) + shrinkVertically(motion.snappySpring())
-            ) {
-                Column(modifier = Modifier.padding(top = 12.dp)) {
-                    OutlinedTextField(
-                        value = apiKeyDraft,
-                        onValueChange = {
-                            apiKeyDraft = it
-                            savedNotice = false
-                        },
-                        label = { Text("Gemini API anahtarı") },
-                        placeholder = { Text("İsteğe bağlı API anahtarı") },
-                        visualTransformation = PasswordVisualTransformation(),
-                        singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = palette.primary,
-                            unfocusedBorderColor = palette.borderSubtle
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        SofraSecondaryButton(
-                            text = "Kaydet",
-                            onClick = {
-                                onUpdateGeminiKey(apiKeyDraft)
-                                savedNotice = true
-                            }
-                        )
-                        if (savedNotice) {
-                            Text(
-                                text = "Kaydedildi",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = palette.sage
-                            )
-                        }
-                    }
-                }
-            }
         }
 
         Spacer(modifier = Modifier.height(16.dp))
