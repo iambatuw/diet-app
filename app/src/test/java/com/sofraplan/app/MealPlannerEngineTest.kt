@@ -11,6 +11,7 @@ import com.sofraplan.app.data.model.SwipeDecision
 import com.sofraplan.app.data.model.TemperaturePref
 import com.sofraplan.app.data.model.TurkishMarket
 import com.sofraplan.app.data.model.UserPreferences
+import com.sofraplan.app.data.model.normalizeMainMealSlots
 import com.sofraplan.app.data.planner.MealPlannerEngine
 import com.sofraplan.app.data.planner.ShoppingListAggregator
 import org.junit.Assert.assertEquals
@@ -359,5 +360,76 @@ class MealPlannerEngineTest {
             "Missing eligible regional recipes across 2 weeks: ${eligibleLovedMains - seenMains}",
             seenMains.containsAll(eligibleLovedMains)
         )
+    }
+
+    @Test
+    fun `default meal slots only include three main meals without snacks`() {
+        val defaultSlots = UserPreferences().mealSlots.map { it.slot }
+        assertEquals(listOf(MealSlot.KAHVALTI, MealSlot.OGLE, MealSlot.AKSAM), defaultSlots)
+
+        val legacyFiveSlots = listOf(
+            MealSlotConfig(MealSlot.KAHVALTI, enabled = false, temperature = TemperaturePref.SOGUK),
+            MealSlotConfig(MealSlot.SABAH_ARA, enabled = true, temperature = TemperaturePref.SOGUK),
+            MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.SICAK),
+            MealSlotConfig(MealSlot.IKINDI_ARA, enabled = true, temperature = TemperaturePref.KARISIK),
+            MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
+        )
+        val normalized = normalizeMainMealSlots(legacyFiveSlots)
+        assertEquals(listOf(MealSlot.KAHVALTI, MealSlot.OGLE, MealSlot.AKSAM), normalized.map { it.slot })
+        assertFalse(normalized.first { it.slot == MealSlot.KAHVALTI }.enabled)
+        assertEquals(TemperaturePref.SOGUK, normalized.first { it.slot == MealSlot.KAHVALTI }.temperature)
+        assertTrue(normalized.first { it.slot == MealSlot.OGLE }.enabled)
+        assertTrue(normalized.first { it.slot == MealSlot.AKSAM }.enabled)
+    }
+
+    @Test
+    fun `lunch and dinner only plan distributes targets across two slots`() {
+        val prefs = UserPreferences(
+            dailyCalorieTarget = 2000,
+            dailyProteinMinGrams = 100,
+            mealSlots = listOf(
+                MealSlotConfig(MealSlot.KAHVALTI, enabled = false, temperature = TemperaturePref.KARISIK),
+                MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.KARISIK),
+                MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
+            )
+        )
+
+        val targets = MealPlannerEngine.calculateSlotTargets(prefs)
+        assertEquals(listOf(MealSlot.OGLE, MealSlot.AKSAM), targets.map { it.slot })
+        assertTrue(targets.sumOf { it.targetCalories } in 1995..2005)
+
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 5))
+        assertEquals(7, plan.days.size)
+        plan.days.forEach { day ->
+            assertEquals(listOf(MealSlot.OGLE, MealSlot.AKSAM), day.meals.map { it.slot })
+        }
+    }
+
+    @Test
+    fun `shopping list calculates market unit prices, cheapest market, and excludes home inventory`() {
+        val prefs = UserPreferences(personCount = 2, market = TurkishMarket.MIGROS)
+        val plan = MealPlannerEngine.generateWeeklyPlan(prefs, startDate = LocalDate.of(2026, 12, 5))
+
+        val fullList = ShoppingListAggregator.buildCategorizedList(plan).values.flatten()
+        assertTrue(fullList.isNotEmpty())
+        fullList.forEach { item ->
+            assertTrue("Missing unit price label for ${item.name}", item.unitPriceLabel.isNotBlank())
+            assertTrue("Cheapest cost must not exceed selected cost for ${item.name}", item.cheapestCostTl <= item.estimatedCostTl)
+            assertFalse(item.isInHomeInventory)
+        }
+
+        val quotes = ShoppingListAggregator.compareMarketBaskets(plan)
+        assertEquals(TurkishMarket.entries.size, quotes.size)
+        assertTrue(quotes.zipWithNext().all { (a, b) -> a.estimatedTotalTl <= b.estimatedTotalTl })
+
+        val excludedItem = fullList.first()
+        val withHome = ShoppingListAggregator.buildCategorizedList(plan, homeInventoryKeys = setOf(excludedItem.key))
+            .values.flatten()
+        assertTrue(withHome.first { it.key == excludedItem.key }.isInHomeInventory)
+
+        val quotesAfterHome = ShoppingListAggregator.compareMarketBaskets(plan, homeInventoryKeys = setOf(excludedItem.key))
+        val migrosBefore = quotes.first { it.market == TurkishMarket.MIGROS }.estimatedTotalTl
+        val migrosAfter = quotesAfterHome.first { it.market == TurkishMarket.MIGROS }.estimatedTotalTl
+        assertEquals(migrosBefore - excludedItem.estimatedCostTl, migrosAfter, 0.01)
     }
 }
