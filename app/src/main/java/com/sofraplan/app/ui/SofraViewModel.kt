@@ -477,6 +477,4 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleBatteryFriendlyMode(enabled: Boolean) {
         updatePrefs { it.copy(batteryFriendlyMode = enabled) }
     }
-
-    fun updateGeminiApiKey(key: String) = Unit
 }
