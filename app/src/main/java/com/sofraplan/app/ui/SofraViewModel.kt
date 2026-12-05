@@ -18,7 +18,7 @@ import com.sofraplan.app.data.model.TurkishMarket
 import com.sofraplan.app.data.model.UserAccount
 import com.sofraplan.app.data.model.UserPreferences
 import com.sofraplan.app.data.model.WeeklyMealPlan
-import com.sofraplan.app.data.planner.GeminiPlannerClient
+import com.sofraplan.app.data.model.normalizeMainMealSlots
 import com.sofraplan.app.data.planner.MealPlannerEngine
 import com.sofraplan.app.data.store.AuthResult
 import kotlinx.coroutines.delay
@@ -190,8 +190,9 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun toggleMealSlot(slot: MealSlot) = updatePrefs { prefs ->
-        val enabledCount = prefs.mealSlots.count { it.enabled }
-        val updated = prefs.mealSlots.map { cfg ->
+        val currentSlots = normalizeMainMealSlots(prefs.mealSlots)
+        val enabledCount = currentSlots.count { it.enabled }
+        val updated = currentSlots.map { cfg ->
             if (cfg.slot == slot) {
                 if (cfg.enabled && enabledCount <= 1) cfg else cfg.copy(enabled = !cfg.enabled)
             } else cfg
@@ -199,9 +200,17 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
         prefs.copy(mealSlots = updated)
     }
 
+    fun applyMealSlotPreset(enabledSlots: Set<MealSlot>) = updatePrefs { prefs ->
+        val currentSlots = normalizeMainMealSlots(prefs.mealSlots)
+        val updated = currentSlots.map { cfg ->
+            cfg.copy(enabled = cfg.slot in enabledSlots)
+        }
+        prefs.copy(mealSlots = if (updated.any { it.enabled }) updated else currentSlots)
+    }
+
     fun updateSlotTemperature(slot: MealSlot, temp: TemperaturePref) = updatePrefs { prefs ->
         prefs.copy(
-            mealSlots = prefs.mealSlots.map {
+            mealSlots = normalizeMainMealSlots(prefs.mealSlots).map {
                 if (it.slot == slot) it.copy(temperature = temp) else it
             }
         )
@@ -332,18 +341,20 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
             }
 
             val rawPrefs = _uiState.value.preferences
-            val prefs = if (rawPrefs.plannerSeed == 0L) {
-                rawPrefs.copy(plannerSeed = SecureRandom().nextLong().let { if (it == 0L) 1L else it })
-            } else {
-                rawPrefs
-            }
-            val geminiMap = GeminiPlannerClient.suggestWeeklyRecipeIds(prefs)
+            val normalizedSlots = normalizeMainMealSlots(rawPrefs.mealSlots)
+            val prefs = rawPrefs.copy(
+                mealSlots = normalizedSlots,
+                plannerSeed = if (rawPrefs.plannerSeed == 0L) {
+                    SecureRandom().nextLong().let { if (it == 0L) 1L else it }
+                } else {
+                    rawPrefs.plannerSeed
+                }
+            )
             val nextWeekNumber = prefs.weekCounter + 1
             val plan = MealPlannerEngine.generateWeeklyPlan(
                 prefs = prefs,
                 startDate = LocalDate.now(),
-                weekNumber = nextWeekNumber,
-                geminiSuggestedIds = geminiMap
+                weekNumber = nextWeekNumber
             )
 
             val usedIds = plan.days.flatMap { d -> d.meals.map { it.recipeId } }.distinct()
@@ -453,11 +464,19 @@ class SofraViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun toggleHomeInventoryItem(key: String) = updatePrefs { prefs ->
+        val next = prefs.homeInventoryKeys.toMutableSet()
+        if (key in next) next.remove(key) else next.add(key)
+        prefs.copy(homeInventoryKeys = next)
+    }
+
+    fun clearHomeInventory() = updatePrefs { prefs ->
+        if (prefs.homeInventoryKeys.isEmpty()) prefs else prefs.copy(homeInventoryKeys = emptySet())
+    }
+
     fun toggleBatteryFriendlyMode(enabled: Boolean) {
         updatePrefs { it.copy(batteryFriendlyMode = enabled) }
     }
 
-    fun updateGeminiApiKey(key: String) {
-        updatePrefs { it.copy(geminiApiKey = key.trim()) }
-    }
+    fun updateGeminiApiKey(key: String) = Unit
 }
