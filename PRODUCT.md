@@ -19,7 +19,7 @@ android
 1. **Kimlik Doğrulama (`AuthScreen`):** E-posta + şifre ile kayıt ve giriş (salted SHA-256 + DataStore) veya tek dokunuşla "Misafir Olarak Devam Et".
 2. **10 Adımlı Kurulum Sihirbazı (`OnboardingWizardScreen`, `CuisineSwipeScreen`, `AiPreparingScreen`):**
    - Resmî market logolu market seçimi, kişi sayısı & çocuk dostu seçenek, haftalık `₺` bütçe kaydırıcısı (`EditorialSlider`).
-   - Öğün slotları (Kahvaltı, Sabah Ara, Öğle, İkindi Ara, Akşam) ve kayar göstergeli Sıcak / Soğuk / Karışık tercihi.
+   - Öğün slotları (Kahvaltı, Öğle Yemeği, Akşam Yemeği; tek dokunuşla sadece Öğle + Akşam seçimi) ve Sıcak / Soğuk / Karışık tercihi.
    - Günlük kalori hedefi ve minimum g protein alt limiti + **1 gün için öğün başına hedef kalori/protein dağılımı**.
    - Beslenme modeli + öğle/akşam karbonhidrat tabanları, ikonlu hariç tutulan içerik kartları ve malzeme görselli/aramalı alerjen seçici.
    - Gerçek yemek görselli mutfak konsepti kaydırma destesi (Geri Al / Özet / Tekrar Kaydır ve oran çubuğu).
@@ -28,8 +28,8 @@ android
 3. **Ana Ekranlar (`WeeklyPlanScreen`, `RecipeDetailScreen`, `ShoppingListScreen`, `ProfileSettingsScreen`):**
    - Gerçek tarihli 7 günlük plan, her tarif için özgün yemek fotoğrafı, **günde 1 defa gerçek yemek görselli alternatif seçme hakkı**.
    - Kişi sayısına göre ölçeklenen malzeme görselleri (`IngredientThumbnail`), işaretlenebilir malzemeler ve etkileşimli adım adım pişirme rehberi (`RecipeDetailScreen`).
-   - Öğün değişikliklerine göre otomatik güncellenen, malzeme görselli ve animasyonlu kategorili alışveriş listesi (`ShoppingListScreen`).
-   - Hesap, tercih düzenleme, yeni hafta oluşturma ve isteğe bağlı gelişmiş planlama ayarları (`ProfileSettingsScreen`).
+   - Öğün değişikliklerine göre güncellenen, seçili market birim fiyatları, en ucuz market kıyaslaması ve evde olan malzemeleri listeden düşme destekli alışveriş listesi (`ShoppingListScreen`).
+   - Hesap, bütçe yazma, aktif öğün özeti, tercihleri düzenleme ve yeni hafta oluşturma (`ProfileSettingsScreen`).
 
 ## Technical & Accessibility Constraints
 - 48x48dp minimum dokunma hedefi, `sp` biriminde ölçeklenen tipografi ve `font_scale = 1.3` kırpılmasız düzen uyumu.
