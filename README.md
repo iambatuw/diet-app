@@ -22,19 +22,19 @@ Yeni uygulama akışı bu kolajda özetlenir.
 1. **Market Seçimi:** Resmî Türkiye market logoları ile market seçimi; seçilen marketin fiyat çarpanına (`0.84` – `1.24`) göre tüm haftalık ve günlük tahmini maliyet hesaplanır.
 2. **Kimler Yiyecek:** Kişi sayısı ve aile/çocuk dostu baharat dengesi belirlenir; tariflerdeki gramaj ve kaşık ölçüleri hane sayısına göre ölçeklenir.
 3. **Haftalık Bütçe:** `₺` bazlı özel kaydırıcı (`EditorialSlider`) ve hazır bütçe adımları.
-4. **Öğün Seçimi:** Kahvaltı, Sabah Ara Öğünü, Öğle Yemeği, İkindi Ara Öğünü ve Akşam Yemeği slotları ile her biri için **Sıcak / Soğuk / Karışık** animasyonlu seçici (`AnimatedSegmentedBar`).
+4. **Öğün Seçimi:** Ara öğün karmaşası olmadan **Kahvaltı, Öğle Yemeği ve Akşam Yemeği** arasından seçim, tek dokunuşla **Sadece Öğle + Akşam** hızlı seçimi ve her öğün için **Sıcak / Soğuk / Karışık** tercihi (`AnimatedSegmentedBar`).
 5. **Kalori ve Protein Hedefleri:** Günlük kalori hedefi, minimum protein alt limiti (`AnimatedArcRing`) ve **1 gün içindeki her öğüne düşen hedef kalori/protein dağılımı**.
 6. **Beslenme Modeli ve Karbonhidrat Bazları:** Dengeli, Yüksek Protein, Akdeniz, Vejetaryen, Vegan, Pesketaryen, Düşük Karbonhidrat seçenekleri ile ana öğün karbonhidrat tercihleri (`Pirinç & Pilav`, `Makarna & Erişte`, `Patates`, `Ekmek & Lavaş`, `Bulgur & Kinoa`, `Sebze / Hafif`).
 7. **Çıkarılanlar ve Alerjenler:** Domuz Eti, Kırmızı Et, Kümes Hayvanları, Deniz Ürünleri, Glütensiz, Süt Ürünsüz, Yumurtasız, Şeker İlavesiz filtre kartları, malzeme görselli alerjen seçici ve arama/özel ekleme alanı.
 8. **Nasıl Bir Hafta İstersin? (`CuisineSwipeScreen`):** 10 mutfak konsepti için arkasında ilgili mutfağa ait gerçek yemek fotoğrafı galerisi dönen kart destesi üzerinde sağa (*İsterim*), sola (*İstemem*) veya yukarı (*Az Severim*) kaydırma, **Geri Al** (`Undo`) ve haftalık dağılım barlı interaktif **Damak Zevki Özetin** ekranı (**Tekrar Kaydır** desteğiyle).
 9. **Mutfak Ekipmanları:** Gerçek ürün/stüdyo görselleriyle sunulan ekipman seçimi (`Ocak`, `Fırın`, `Izgara / Döküm`, `Rondo / Blender`, `Mikrodalga`, `Airfryer`, `Tost Makinesi`, `Düdüklü Tencere`). Yalnızca mevcut ekipmanla hazırlanabilen tarifler seçilir.
-10. **Hafta Hazırlığı (`AiPreparingScreen`):** Kısıtlamalar animasyonlu kontrol onaylarıyla (`AnimatedStrokeCheck`) doğrulanır ve yerel planlama motoru (`MealPlannerEngine`) üzerinden önceki haftalardan farklı tariflerle 7 günlük menü oluşturulur (*SofraPlan Haftanı Hazırlıyor*). İsteğe bağlı olarak profildeki gelişmiş ayarlardan Gemini API anahtarı tanımlandığında `GeminiPlannerClient` çevrimiçi öneri sunar; ağ veya anahtar yokluğunda yerel motora devreder.
+10. **Hafta Hazırlığı (`AiPreparingScreen`):** Kısıtlamalar animasyonlu kontrol onaylarıyla (`AnimatedStrokeCheck`) doğrulanır ve tamamen yerel planlama motoru (`MealPlannerEngine`) üzerinden önceki haftalardan farklı tariflerle 7 günlük menü oluşturulur (*SofraPlan Haftanı Hazırlıyor*).
 
 ### 3. Ana Ekranlar
 - **Haftalık Plan (`WeeklyPlanScreen`):** Seçilen marketin logosunu içeren üst başlık, 7 günlük tarih şeridi, animasyonlu halka göstergelerle (`AnimatedArcRing`) günün kalori/protein/tutar özeti, **tüm 47 tarif için doğru gerçek yemek görselli öğün kartları**, **Tarifi Gör** ve **günde 1 defa yemek değiştirme** (*Alternatif Seç* alt sayfasında da tüm alternatif yemekler gerçek görselleriyle listelenir).
 - **Tarif Detayı (`RecipeDetailScreen`):** Tam genişlik yemek görseli, besin değeri şeridi, kişi sayısına göre ölçeklenmiş **malzeme görselli** işaretlenebilir hazırlık listesi (`2 yemek kaşığı salça`, `tuz`, `toz kırmızı biber` vb. mutfak ölçüleri) ve ekipman/süre özetli, dokunulabilir 4–5 adımlı **Adım Adım Yapılışı** kılavuzu ve şef servis notu.
-- **Alışveriş Listesi (`ShoppingListScreen`):** 7 günlük menüdeki tüm tariflerle canlı senkronize çalışan akıllı sepet (*günlük yemek değiştirildiğinde liste anında yeniden hesaplanır ve alt menü rozeti canlı güncellenir*). Malzeme görselleri ve animasyonlu tamamlama (`AnimatedStrokeCheck`, `animateItem`) eşliğinde *Süt Ürünleri*, *Ekmek & Unlu Mamuller*, *Tatlılar & Atıştırmalıklar*, *Sebze & Meyve*, *Et, Tavuk & Protein*, *Bakliyat, Makarna & Pirinç* ve *Baharat, Salça & Yağlar* reyonlarına göre gruplanır.
-- **Profil ve Ayarlar (`ProfileSettingsScreen`):** Aktif tercih özeti, gelecek hafta menüsü oluşturma, kurulum tercihlerini yeniden düzenleme ve daraltılabilir **Gelişmiş Planlama Ayarları** akordiyonu.
+- **Alışveriş Listesi (`ShoppingListScreen`):** 7 günlük menüdeki tüm tariflerle canlı senkronize çalışan akıllı sepet (*günlük yemek değiştirildiğinde liste anında yeniden hesaplanır ve alt menü rozeti canlı güncellenir*). Seçili markete göre ürün **birim fiyatları** (`~₺/kg`, `~₺/L`, `~₺/adet`), ürün ve toplam sepet bazında **en ucuz market kıyaslaması** ve **"Evde Var"** butonuyla evdeki malzemeleri listeden/bütçe toplamından düşme desteği sunar.
+- **Profil ve Ayarlar (`ProfileSettingsScreen`):** Aktif market, bütçe (`₺` elle yazma dahil) ve seçili öğün özeti, gelecek hafta menüsü oluşturma ve kurulum tercihlerini yeniden düzenleme.
 
 ---
 
@@ -80,7 +80,7 @@ androidapp/
 │   │   │   ├── data/
 │   │   │   │   ├── catalog/      # RecipeCatalog ve ExtraRecipes (47 detaylı tarif kataloğu)
 │   │   │   │   ├── model/        # Pazar, öğün, ekipman, tarif ve tercih modelleri
-│   │   │   │   ├── planner/      # MealPlannerEngine, ShoppingListAggregator, GeminiPlannerClient
+│   │   │   │   ├── planner/      # MealPlannerEngine ve ShoppingListAggregator
 │   │   │   │   └── store/        # AuthAndPreferencesStore (DataStore + tuzlu SHA-256)
 │   │   │   ├── ui/
 │   │   │   │   ├── components/   # SofraComponents ve VisualAssets (market, ekipman, yemek, malzeme)
@@ -117,13 +117,14 @@ $env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
 
 > **Windows Notu:** Proje yolunda Türkçe veya ASCII dışı karakter (ör. `Masaüstü`) bulunduğunda Gradle/AGP uyumluluğu için `gradle.properties` içinde `android.overridePathCheck=true` etkindir ve `app/build.gradle.kts` içindeki test görevleri sınıf yollarını otomatik olarak Windows 8.3 kısa yoluna eşler.
 
-Birim test sınıfı ([MealPlannerEngineTest.kt](app/src/test/java/com/sofraplan/app/MealPlannerEngineTest.kt)) aşağıdaki **6** senaryoyu doğrular:
-- Seçili öğünlere göre günlük kalori ve minimum protein dağılımı
-- Vegan diyeti ve alerjen/hariç tutma kurallarının sıkı uygulanması
-- Günde en fazla 1 yemek değiştirme sınırı
-- Ardışık haftalarda önceki menü geçmişine göre tarif rotasyonu
-- Alışveriş listesinde kişi sayısına göre miktar/maliyet ölçekleme ve kategorileme
-- Öğün değiştirildiğinde alışveriş listesinin anında güncellenmesi ve süt ürünü miktarlarının birim güvenli birleştirilmesi
+Birim test sınıfı ([MealPlannerEngineTest.kt](app/src/test/java/com/sofraplan/app/MealPlannerEngineTest.kt)) aşağıdaki **18** senaryoyu doğrular:
+- Seçili öğünlere göre günlük kalori ve minimum protein dağılımı (2 ve 3 ana öğün desteği)
+- Varsayılan ana öğün listesi (Kahvaltı, Öğle, Akşam) ve eski 5 öğün kayıtlarının normalizasyonu
+- Vegan, vejetaryen, şeker ilavesiz, çocuk dostu ve alerjen/özel yasaklı içerik kurallarının sıkı uygulanması
+- Mutfak ekipmanı kısıtlamaları (ör. Airfryer kapalıyken veya sıfır ekipmanda kesin filtreleme)
+- Kullanıcıya özel `plannerSeed` ile farklı hafta başlangıcı ve tekrar etmeden tam yöre tarif rotasyonu
+- Günde en fazla 1 yemek değiştirme sınırı ve diyet kısıtlarının korunması
+- Seçili market birim fiyatları, tüm marketlerde en ucuz sepet karşılaştırması ve evde olan malzemelerin (`homeInventoryKeys`) listeden/sepet toplamından düşülmesi
 
 ### Emülatöre Yükleme
 
