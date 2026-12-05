@@ -154,6 +154,7 @@ private fun SofraRootScreen(
                 onHasKidsChange = viewModel::updateHasKids,
                 onBudgetChange = viewModel::updateWeeklyBudget,
                 onToggleSlot = viewModel::toggleMealSlot,
+                onApplySlotPreset = viewModel::applyMealSlotPreset,
                 onSlotTempChange = viewModel::updateSlotTemperature,
                 onCalorieChange = viewModel::updateCalorieTarget,
                 onProteinMinChange = viewModel::updateProteinMin,
@@ -186,8 +187,11 @@ private fun SofraRootScreen(
 
         else -> {
             val plan = uiState.currentPlan
-            val remainingShoppingCount = remember(plan) {
-                ShoppingListAggregator.buildCategorizedList(plan).values.flatten().count { !it.isChecked }
+            val remainingShoppingCount = remember(plan, uiState.preferences.homeInventoryKeys) {
+                ShoppingListAggregator.buildCategorizedList(plan, uiState.preferences.homeInventoryKeys)
+                    .values
+                    .flatten()
+                    .count { !it.isChecked && !it.isInHomeInventory }
             }
             BackHandler(enabled = selectedTab != MainTab.PLAN) {
                 selectedTab = MainTab.PLAN
@@ -273,13 +277,14 @@ private fun SofraRootScreen(
                         MainTab.SHOPPING -> ShoppingListScreen(
                             plan = plan,
                             preferences = uiState.preferences,
-                            onToggleItem = viewModel::toggleShoppingItem
+                            onToggleItem = viewModel::toggleShoppingItem,
+                            onToggleHomeInventory = viewModel::toggleHomeInventoryItem,
+                            onClearHomeInventory = viewModel::clearHomeInventory
                         )
 
                         MainTab.PROFILE -> ProfileSettingsScreen(
                             account = uiState.activeAccount,
                             preferences = uiState.preferences,
-                            onUpdateGeminiKey = viewModel::updateGeminiApiKey,
                             onEditPreferences = {
                                 detailRoute = null
                                 viewModel.restartOnboarding()
