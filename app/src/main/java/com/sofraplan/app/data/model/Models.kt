@@ -356,9 +356,7 @@ data class UserPreferences(
     val weeklyBudgetTl: Int = 3500,
     val mealSlots: List<MealSlotConfig> = listOf(
         MealSlotConfig(MealSlot.KAHVALTI, enabled = true, temperature = TemperaturePref.KARISIK),
-        MealSlotConfig(MealSlot.SABAH_ARA, enabled = false, temperature = TemperaturePref.KARISIK),
         MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.KARISIK),
-        MealSlotConfig(MealSlot.IKINDI_ARA, enabled = true, temperature = TemperaturePref.KARISIK),
         MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
     ),
     val dailyCalorieTarget: Int = 2100,
@@ -379,7 +377,30 @@ data class UserPreferences(
     val geminiApiKey: String = "",
     val recentRecipeHistory: List<String> = emptyList(),
     val weekCounter: Int = 0,
-    val plannerSeed: Long = 0L
+    val plannerSeed: Long = 0L,
+    val homeInventoryKeys: Set<String> = emptySet()
+)
+
+fun normalizeMainMealSlots(slots: List<MealSlotConfig>): List<MealSlotConfig> {
+    val bySlot = slots.associateBy { it.slot }
+    val mains = listOf(
+        bySlot[MealSlot.KAHVALTI] ?: MealSlotConfig(MealSlot.KAHVALTI, enabled = true, temperature = TemperaturePref.KARISIK),
+        bySlot[MealSlot.OGLE] ?: MealSlotConfig(MealSlot.OGLE, enabled = true, temperature = TemperaturePref.KARISIK),
+        bySlot[MealSlot.AKSAM] ?: MealSlotConfig(MealSlot.AKSAM, enabled = true, temperature = TemperaturePref.SICAK)
+    )
+    return if (mains.any { it.enabled }) {
+        mains
+    } else {
+        mains.map {
+            if (it.slot == MealSlot.OGLE || it.slot == MealSlot.AKSAM) it.copy(enabled = true) else it
+        }
+    }
+}
+
+@Immutable
+data class MarketBasketQuote(
+    val market: TurkishMarket,
+    val estimatedTotalTl: Double
 )
 
 @Immutable
@@ -391,6 +412,12 @@ data class ShoppingLineItem(
     val unit: String,
     val displayAmount: String,
     val estimatedCostTl: Double,
+    val unitPriceTl: Double = 0.0,
+    val unitPriceLabel: String = "",
+    val cheapestMarket: TurkishMarket = TurkishMarket.MIGROS,
+    val cheapestCostTl: Double = estimatedCostTl,
+    val cheapestUnitPriceLabel: String = "",
     val isChecked: Boolean,
-    val isPantryStaple: Boolean
+    val isPantryStaple: Boolean,
+    val isInHomeInventory: Boolean = false
 )
